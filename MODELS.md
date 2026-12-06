@@ -8,7 +8,7 @@ A row with `pending` has not been uploaded yet (tools/weights_uploaded.tsv has n
 ## v0.1
 
 Code: `v01-indicconformer-ctc/`  
-Eval scores: IndicConformer-600M, CTC branch fine-tuned (Hindi/Kannada/Telugu consults). Dev CER 0.376 (base) -> ~0.26 (v0.2 sweep; v0.1 numbers in v01-indicconformer-ctc/results/sweep_result.json). Clinical term recall 0.41 (ft nohint) vs 0.265 (base CTC), v01-indicconformer-ctc/results/term_metrics.md. Planner/T0 scores vs Saaras v4: v01-indicconformer-ctc/evalrun/results_v2.md
+Eval scores: IndicConformer-600M, CTC branch fine-tuned (Hindi/Kannada/Telugu consults). Dev CER 0.336 (base) -> 0.244 (lr 1e-4 winner), v01-indicconformer-ctc/results/sweep_result.json. Clinical term recall 0.41 (ft nohint) vs 0.265 (base CTC), v01-indicconformer-ctc/results/term_metrics.md. Planner/T0 scores vs Saaras v4: v01-indicconformer-ctc/evalrun/results_v2.md
 
 | file | size | sha256 | R2 URI | status | note |
 |---|---|---|---|---|---|
