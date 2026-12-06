@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Generate MODELS.md from tools/weights_list.tsv + tools/weights_uploaded.tsv (+ git commit). Run from anywhere:
    python3 tools/make_models_md.py"""
-import os, subprocess
+import os, re, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 # code folder + eval scores per version, each with a file citation inside this repo
 META = {
- "v0.1": ("v01-indicconformer-ctc/", "IndicConformer-600M, CTC branch fine-tuned (Hindi/Kannada/Telugu consults). Dev CER 0.376 (base) -> ~0.26 (v0.2 sweep; v0.1 numbers in v01-indicconformer-ctc/results/sweep_result.json). Clinical term recall 0.41 (ft nohint) vs 0.265 (base CTC), v01-indicconformer-ctc/results/term_metrics.md. Planner/T0 scores vs Saaras v4: v01-indicconformer-ctc/evalrun/results_v2.md"),
- "v0.2": ("v02-rnnt/", "CTC + retrained RNNT heads. Dev CER base 0.376 -> 0.255-0.259, FLEURS-dev CER <= 0.031: v02-rnnt/results/sweep_result.json. Training audio 71.2 h train / 7.0 h dev: v02-rnnt/results/data_hours_final.json. Paired tables vs Saaras v4 (results_v02.md) were on t4/gpu5 out/, not copied: see SOURCES.md"),
+ "v0.1": ("v01-indicconformer-ctc/", "IndicConformer-600M, CTC branch fine-tuned (Hindi/Kannada/Telugu consults). Dev CER 0.336 (base) -> 0.244 (lr 1e-4 winner): v01-indicconformer-ctc/results/sweep_result.json. ONNX: download the single tar indicconformer600m_consult_ft_v1_onnx_ctc.tar (onnx_dropin/ is the same content unpacked). Clinical term recall 0.41 (ft nohint) vs 0.265 (base CTC), v01-indicconformer-ctc/results/term_metrics.md. Planner/T0 scores vs Saaras v4: v01-indicconformer-ctc/evalrun/results_v2.md"),
+ "v0.2": ("v02-rnnt/", "Deployable package: pkg/indicconformer600m_consult_ft_v02.nemo (+ pkg/onnx_dropin/, pkg/equivalence.json). CTC + retrained RNNT heads. Dev CER base 0.376 -> 0.255-0.259, FLEURS-dev CER <= 0.031: v02-rnnt/results/sweep_result.json. Training audio 71.2 h train / 7.0 h dev: v02-rnnt/results/data_hours_final.json. Paired tables vs Saaras v4 (results_v02.md) were on t4/gpu5 out/, not copied: see SOURCES.md"),
  "v0.4": ("v04-unified/", "Whisper large-v3 side of the unified (CTC+Whisper) track; evacuated from eta-ft-gpu6. No held-out score file found on t4; see v04-unified/lane-brief/BRIEF.md"),
  "whisper-en-v0.1": ("whisper-en-v01/", "Held-out EN windows (6043 windows, 26.9 h; reference = Saaras v4 English): WER 0.3001 (base) -> 0.2076, clinical recall 0.496 -> 0.539: whisper-en-v01/results/heldout_results.md. Dev WER 0.2426 -> 0.1779: whisper-en-v01/results/TRAIN_SUMMARY.json"),
  "whisper-clin-lever-b": ("whisper-clinical-levers/", "Lever B vs v0.1 (ft_a0): WER 0.207 vs 0.207 (delta -0.000 [-0.0038,0.0029]), tm2 recall 0.628 vs 0.622: whisper-clinical-levers/results/ctx_results.md. 82 leaky train windows noted in results/REPORT.md"),
@@ -33,7 +33,20 @@ for v in dict.fromkeys(r[0] for r in lst):
     code, sc = META.get(v, ("", ""))
     o.append("\n## %s\n\nCode: `%s`  \nEval scores: %s\n" % (v, code, sc or "n/a"))
     o.append("| file | size | sha256 | R2 URI | status | note |\n|---|---|---|---|---|---|")
-    for r in [x for x in lst if x[0] == v]:
+    rows_v = [x for x in lst if x[0] == v]
+    groups = {}
+    for r in rows_v:
+        c = r + [""] * (4 - len(r))
+        m = re.match(r"(.*onnx_dropin)/", c[2])
+        if m and not c[1].startswith("public:"):
+            groups.setdefault(m.group(1), []).append(c)
+    for g, cs in groups.items():
+        keys = ["stt-models/%s/%s" % (v, c[2]) for c in cs]
+        ok = [up[k] for k in keys if k in up and up[k][4] in ("uploaded_verified", "skipped_exists")]
+        tot = sum(int(u[2]) for u in ok)
+        st = "uploaded_verified (%d/%d files)" % (len(ok), len(cs))
+        o.append("| %s/ (%d files) | %s | per-file sha256 in tools/weights_uploaded.tsv | r2://eta-lab-results/stt-models/%s/%s/ | %s | ONNX drop-in directory (encoder external data) |" % (g, len(cs), hum(tot), v, g, st))
+    for r in [x for x in rows_v if not re.match(r".*onnx_dropin/", (x + ["", "", ""])[2])]:
         c = r + [""] * (4 - len(r)); local, key, note = c[1], c[2], c[3]
         if local.startswith("public:"):
             o.append("| (base) | - | - | %s | public | %s |" % (local, note)); continue
