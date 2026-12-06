@@ -95,7 +95,7 @@ Proposed fix: `fixes.patch` (diff of `orig/` against `fixed/`, i.e. copies; the 
   - Fix: also report Lever B results restricted to the 246 consults shared with the 572 set (needs a consult filter in `score_ctx.py`; not in the patch, because that file belongs to the builder and the model and data lanes).
 
 ## Minor
-- Stale known_hosts entry for 34.146.34.63. With `StrictHostKeyChecking=no` the host key is effectively unauthenticated. Remove the stale line, or use `-o UserKnownHostsFile=$S/known_hosts`.
+- Stale known_hosts entry for ${GCP_VM_IP}. With `StrictHostKeyChecking=no` the host key is effectively unauthenticated. Remove the stale line, or use `-o UserKnownHostsFile=$S/known_hosts`.
 - `spend_b.jsonl` gets only a start row (INR 0) and a final row; there are no interim rows.
 
 ## Files

@@ -12,7 +12,7 @@ CLW=set(w for w,c in LX["generic"])|set(w for w,c in LX["inv"])|set(w for w,c in
 ALLBR=set(w for w,c in LX["brand"])|set(w for w,c in LX["generic"])
 for k in ("hi","w000"): pass
 for d in D[:0]: pass
-print("example hints",{k:H[k] for k in ["gnrhls6ajsutbcj5e9m1op39fk","2s6md0jv6qog0ugm24p0n8583c","td8jjmv4lf0lhkkt1ot1ro77g8"] if k in H})
+print("example hints",{k:H[k] for k in ["<consult_uid_1>","<consult_uid_2>","<consult_uid_3>"] if k in H})
 # patient other-consult terms (all labels, any consult of same patient other than this)
 LAB=os.path.expanduser("~/oc/fable/labelrun-v2-20261205/labels.jsonl")
 byp=collections.defaultdict(lambda:collections.defaultdict(set)); allterms=collections.defaultdict(set)

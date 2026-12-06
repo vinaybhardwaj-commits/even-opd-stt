@@ -93,6 +93,8 @@ def main():
                 h = head(s3, key)
                 if h and h["ContentLength"] == size and h.get("Metadata", {}).get("sha256") == sha:
                     status, etag = "skipped_exists", h.get("ETag", "")
+                elif h:  # never overwrite a different object under the same key
+                    status, etag = "CONFLICT_exists_different", h.get("ETag", ""); bad += 1
                 else:
                     s3.upload_file(path, BUCKET, key, ExtraArgs={"Metadata": {"sha256": sha}}, Config=tc)
                     h = head(s3, key)
@@ -102,7 +104,7 @@ def main():
                         bad += 1
             except Exception as e:  # never echo credentials; type + short message only
                 status = "ERROR:" + type(e).__name__; bad += 1
-                print("  error", type(e).__name__, str(e)[:200])
+                print("  error", type(e).__name__, str(e)[:200].replace(s3.meta.endpoint_url, "<endpoint>"))
         print("  ->", status, flush=True)
         out.write("\t".join([r["version"], key, str(size), sha, status, dt.datetime.utcnow().isoformat(timespec="seconds"), etag.strip('"')]) + "\n"); out.flush()
     out.close()

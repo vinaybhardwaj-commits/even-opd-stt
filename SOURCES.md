@@ -68,3 +68,5 @@ Removed after review (contain transcript text): `rnnt_idcheck.json`, `rnnt_equiv
 
 ## Known broken source
 `label-scale/gemini-audit-20261206/partA_neon_v3.py` is truncated in the source dir itself (9,278 bytes, ends mid-string at line 204; SyntaxError). Kept as `partA_neon_v3.py.truncated` so py_compile passes; the working version is `partA_carbon_v1.py` / sibling scripts.
+
+Refuter redactions (commit after 5d15fa7): clips-tree Firestore doc id -> `${CLIPS_DOC_ID}` (17 files); 5 consult uids in eval/refute and label-scale/jury test scripts -> `<consult_uid>`; Modal workspace id -> `${MODAL_WORKSPACE}`; one GCP VM IP in whisper-clinical-levers/results/REPORT.md -> `${GCP_VM_IP}`.

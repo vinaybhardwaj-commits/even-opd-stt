@@ -1,5 +1,5 @@
 #!/bin/bash
-# J1+J3 inputs -> Volume eta-stt-data (workspace ale-83049, profile ale). Paths mirror t4 under /home/oc/... No staging on t4 (disk), except stage/hf (already there).
+# J1+J3 inputs -> Volume eta-stt-data (workspace ${MODAL_WORKSPACE}, profile ale). Paths mirror t4 under /home/oc/... No staging on t4 (disk), except stage/hf (already there).
 export MODAL_PROFILE=ale; M=$HOME/oc/fable/modal-20261206/venv/bin/modal; V=eta-stt-data; F=$HOME/oc/fable; S=$HOME/oc/fable/modal-20261206/stage; E=$F/gcp-evac-20261206/eta-ft-gpu5/sttft-v3-20261205
 put(){ echo "$(date +%T) put $1 -> $2"; $M volume put -f $V "$1" "$2" 2>&1 | grep -vi deprecat | tail -2; }
 R=/home/oc/fable

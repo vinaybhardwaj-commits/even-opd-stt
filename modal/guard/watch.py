@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modal spend watchdog for workspace ale-83049. Acts ONLY on apps named eta-stt-*. Every 180 s:
+# Modal spend watchdog for workspace ${MODAL_WORKSPACE}. Acts ONLY on apps named eta-stt-*. Every 180 s:
 #  - stops any eta-stt-* app that is deployed (deploys banned)
 #  - stops any running eta-stt-* app when the ledger has no OPEN reservation
 #  - stops all running eta-stt-* apps when worst-case committed spend passes the caps

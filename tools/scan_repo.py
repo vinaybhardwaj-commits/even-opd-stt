@@ -8,7 +8,7 @@ report = sys.argv[2] if len(sys.argv) > 2 else None
 PAT = {
  "mobile10": re.compile(r"(?<![\d.])(?:\+?91[- ]?)?[6-9]\d{9}(?![\d])"),
  "email": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"),
- "ipv4": re.compile(r"(?<![\d.])(?!127\.0\.0\.1\b|0\.0\.0\.0\b)(?:\d{1,3}\.){3}\d{1,3}(?![\d.])"),
+ "ipv4": re.compile(r"(?<![\d.])(?!127\.0\.0\.1\b|0\.0\.0\.0\b)(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)"),
  "uhid": re.compile(r"UHI" + r"D-|\bIP-\d+"),
  "uuid": re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"),
  "gs_deep": re.compile(r"gs://[A-Za-z0-9._-]+/[^\s'\"`)\]>]+"),

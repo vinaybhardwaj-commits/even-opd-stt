@@ -189,7 +189,7 @@ elif cmd=='label':
     PM=json.load(open(OUT+'/patient_map.json')); DS=json.load(open(OUT+'/decoy_sources.json'))
     M=json.load(open(OUT+'/stem_map.json')); cu2stem={v[0]:(k,v[1]) for k,v in M.items()}
     PLAN={e['consult_uid']:e for e in json.load(open(OUT+'/plan.json'))}
-    R0=os.path.expanduser('~/eta-data/prod-scribe-clips/vZmEPseTKP3vS3DrZzrv/')
+    R0=os.path.expanduser('~/eta-data/prod-scribe-clips/${CLIPS_DOC_ID}/')
     def sa_entries(cu):
         f=None
         if cu in cu2stem: f=R0+cu2stem[cu][1]+'/'+cu2stem[cu][0]+'.transcript.json'

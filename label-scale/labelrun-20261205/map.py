@@ -1,5 +1,5 @@
 import json,glob,os
-R=os.path.expanduser('~/eta-data/prod-scribe-clips/vZmEPseTKP3vS3DrZzrv/')
+R=os.path.expanduser('~/eta-data/prod-scribe-clips/${CLIPS_DOC_ID}/')
 m={};miss=0
 for f in sorted(glob.glob(R+'*/prescriptions/*.prescription.json')):
     stem=os.path.basename(f).replace('.prescription.json','');day=f.split('/')[-3]

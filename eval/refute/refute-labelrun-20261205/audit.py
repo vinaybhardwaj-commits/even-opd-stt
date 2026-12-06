@@ -4,7 +4,7 @@ RUN=os.path.expanduser('~/oc/fable/labelrun-20261205'); BB=os.path.expanduser('~
 NOTES=os.path.expanduser('~/oc/fable/refute-labelrun-20261205')
 sys.path.insert(0,RUN+'/pylib')
 from rapidfuzz import fuzz
-R=os.path.expanduser('~/eta-data/prod-scribe-clips/vZmEPseTKP3vS3DrZzrv/')
+R=os.path.expanduser('~/eta-data/prod-scribe-clips/${CLIPS_DOC_ID}/')
 def norm(s): return re.sub(r'\s+',' ',re.sub(r'[^a-z0-9 +]',' ',(s or '').lower())).strip()
 out=[]
 def P(*a):

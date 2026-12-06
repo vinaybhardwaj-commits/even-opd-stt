@@ -1,6 +1,6 @@
 import jl,json,time
 gw=jl.gateway()
-d=json.load(open("/home/eta/oc/fable/nextevent-20261205/mini_tx/00cjn7i80m6o9mpjmmarficg9g.json"))
+d=json.load(open("/home/eta/oc/fable/nextevent-20261205/mini_tx/<consult_uid>.json"))
 segs=[s for s in d["segments"] if s["lang"]!="en"]
 print(len(segs),[len(s["text"]) for s in segs][:5])
 t=segs[0]["text"]

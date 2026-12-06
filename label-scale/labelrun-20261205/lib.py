@@ -2,7 +2,7 @@ import os,re,json,html,sys,random
 BASE=os.path.expanduser('~/oc/fable/labelrun-20261205')
 sys.path.insert(0,BASE+'/pylib')
 from rapidfuzz import fuzz
-R=os.path.expanduser('~/eta-data/prod-scribe-clips/vZmEPseTKP3vS3DrZzrv/')
+R=os.path.expanduser('~/eta-data/prod-scribe-clips/${CLIPS_DOC_ID}/')
 RX=BASE
 FORMWORDS=set('tab tabs tablet tablets cap caps capsule capsules syp syrup inj injection cream gel oint ointment drops drop spray sachet powder sr xr er forte plus oral solution suspension lotion roll chewable oil nasal eye ear duo dt md ds mr cr'.split())
 CLASSWORDS=set('painkiller pain relief muscle relaxant local application bp diabetes sugar tablet medicine medicines supplement supplements antibiotic vitamin vitamins cream gel ointment name stated unclear tab cap with and for'.split())

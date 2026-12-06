@@ -1,5 +1,5 @@
 import jl,json,time
-mp3=jl.clip_mp3("tmp/bfkh1rebsk23aubd2tiul591bg.flac",60,15)
+mp3=jl.clip_mp3("tmp/<consult_uid>.flac",60,15)
 print("mp3 bytes",len(mp3))
 P="Listen to this clip from a hospital consultation in India (English/Kannada/Hindi/Telugu mixed). List every drug, test/procedure and diagnosis name you actually hear, in English as spoken. Return ONLY JSON: {\"heard\":[{\"word\":str,\"type\":\"drug|test|dx\"}]}"
 for m in ("gemini-4-hydrogen","gemini-4-neon"):

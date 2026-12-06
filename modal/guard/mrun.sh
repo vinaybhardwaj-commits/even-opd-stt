@@ -1,7 +1,7 @@
 #!/bin/bash
 # THE ONLY WAY to start Modal compute for this project.  usage:
 #   guard/mrun.sh <job-name> <gpu: A100-80GB|A100-40GB|H100|L40S|L4|T4|CPU> <max-hours> <app.py>[::fn] [args...]
-# Enforces: workspace ale-83049 via profile ale; app name must start eta-stt-; caps USD 150/day and USD 250/project
+# Enforces: workspace ${MODAL_WORKSPACE} via profile ale; app name must start eta-stt-; caps USD 150/day and USD 250/project
 # on WORST-CASE cost (max-hours x list price x 1.25 for CPU/mem). The app must read ETA_GPU and ETA_MAX_S.
 set -u
 G=$HOME/oc/fable/modal-20261206/guard; L=$G/ledger.tsv; M=$HOME/oc/fable/modal-20261206/venv/bin/modal

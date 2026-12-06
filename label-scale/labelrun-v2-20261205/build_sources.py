@@ -19,7 +19,7 @@ elig_old={u:v for u,v in items.items() if v['n_signed'] and v['minutes']>=2}
 v1=json.load(open(os.path.expanduser('~/oc/fable/labelrun-20261205/items_pilot.json')))['items']+json.load(open(os.path.expanduser('~/oc/fable/labelrun-20261205/items_full.json')))['items']
 v1u={i['consult_uid'] for i in v1}
 # prod scribe
-R2=os.path.expanduser('~/eta-data/prod-scribe-clips/vZmEPseTKP3vS3DrZzrv/')
+R2=os.path.expanduser('~/eta-data/prod-scribe-clips/${CLIPS_DOC_ID}/')
 ps={}
 for f in glob.glob(R2+'*/*.transcript.json'):
     try: t=json.load(open(f))
@@ -65,7 +65,7 @@ rows.append(('old_ETA cutter clips (room recorder, consult.flac)','~/eta-data/co
 rows.append(('  of which eligible for v2 labelling','',len(elig_old),'yes','%s..%s'%(min(v['ist_date'] for v in elig_old.values()),max(v['ist_date'] for v in elig_old.values())),round(hrs([v['minutes'] for v in elig_old.values()]),1),'yes','>=1 signed drug and >=2 min; %d also appear in v1 prod set (different recording)'%inold))
 rows.append(('old_ETA cutter windows with no audio','clips/index.jsonl latest rows',sum(v for k,v in st.items() if k!='cut'),'yes (window uid)','2026-09-09..2026-12-02',0,'n/a','status: '+json.dumps(dict(st))))
 pd=sorted(p['day'] for p in ps.values())
-rows.append(('production scribe clips (webm + transcript.json)','~/eta-data/prod-scribe-clips/vZmEPseTKP3vS3DrZzrv/<date>',len(ps),'yes (transcript.json consult_uid)',pd[0]+'..'+pd[-1],round(sum((p['dur'] or 0) for p in ps.values())/3600,1),'%d non-draft Rx by exact consult_uid; %d with signed drug'%(len(ch),n_sig),'v1 set = %d consults (100 eligible); %d extra eligible not in v1/old; %d of the 100 also in old-ETA eligible'%(len(v1u),len(extra),inold)))
+rows.append(('production scribe clips (webm + transcript.json)','~/eta-data/prod-scribe-clips/${CLIPS_DOC_ID}/<date>',len(ps),'yes (transcript.json consult_uid)',pd[0]+'..'+pd[-1],round(sum((p['dur'] or 0) for p in ps.values())/3600,1),'%d non-draft Rx by exact consult_uid; %d with signed drug'%(len(ch),n_sig),'v1 set = %d consults (100 eligible); %d extra eligible not in v1/old; %d of the 100 also in old-ETA eligible'%(len(v1u),len(extra),inold)))
 rows.append(('R2 ea:eta-audio/consult-clips','rclone ea:eta-audio/consult-clips (read-only list)','=cutter mirror','yes (path = cutter consult_uid)','2026-09-09..','same as cutter','same','mirror of cutter consult.flac; used as download source for the 3080 linked consults not on local disk'))
 rows.append(('R2 ea:eta-audio clips/, bench/, encounters/, whisper-buffer/, counsel/, audio/, lab/','rclone ea:eta-audio','755 bench sessions, 63 enc_*.webm, 6 counsel','no','-','-','no','bench/OPD live sessions, whisper-buffer, financial-counsellor recordings: no consult_uid link -> not used'))
 rows.append(('R2 eta-cold','~/.config/rclone-eta/r2.sh r2:eta-cold','dirs: t4/, _smoke/','no','-','-','no','cold vault of t4 lab data; no consult manifest with Rx link found'))
