@@ -1,0 +1,204 @@
+```python
+#!/usr/bin/env python3
+"""
+Plan-recovery ("T0") scorer for four speech-engine variants against reference outcomes.
+
+Normalisation heuristics:
+1. Drugs:
+   - Lowercases and strips leading/trailing dosage forms (tab/cap/syp/inj/gel/drops/spray/etc.),
+     strengths (e.g. 500mg, 60000 IU), and dosing frequencies (od/bd/tds/hs/sos/prn).
+   - Maps common Indian brand and combination brand names (e.g. Dolo, Pan-D, Zerodol-SP,
+     Augmentin, Shelcal, Volini, Gaviscon, Montair LC, Duonase, Lactifiber) to their canonical
+     generic ingredient list.
+   - Splits combination products on '+', '/', '&', ';', ' with ', ' and ', and ', '.
+   - Maps spelling/synonym variants to canonical generic names used in the reference vocabulary
+     (e.g. acetaminophen -> paracetamol, amoxicillin -> amoxycillin, vitamin d3 -> cholecalciferol,
+     vitamin b12/mecobalamin -> methylcobalamin, vitamin c -> ascorbic acid, collagen -> collagen
+     peptide, lignocaine -> lidocaine, psyllium -> ispaghula, sodium alginate -> sod alginate).
+   - Strips trailing pharmaceutical salt/ester suffixes (e.g. hydrochloride, sodium, maleate,
+     propionate) from organic drug names while preserving inorganic salts (e.g. sodium chloride).
+2. Tests:
+   - Maps free-text test names onto the fixed 81-item canonical test vocabulary via word-boundary
+     regex and keyword matching.
+   - Resolves modality-specific imaging (xray, mri, ct, usg) to specific anatomical subtypes
+     first, falling back to '<modality> other' only if no subtype matches (and prioritizing
+     doppler, coronary angiogram, and image-guided biopsy over generic imaging).
+   - Unmatched/unclear free-text tests are dropped.
+3. Procedures:
+   - Maps free-text procedure names onto the fixed 34-item canonical procedure vocabulary using
+     ordered priority rules (specific procedures before generic fallbacks such as
+     'laparoscopic surgery other', 'excision or drainage', and 'ortho other').
+   - Unmatched/unclear entries are dropped.
+4. Referrals:
+   - Strips administrative noise words (referral, consult, department, specialist, clinic, etc.)
+     and maps practitioner titles, abbreviations, and US/UK spelling variants to canonical
+     lowercase specialty names inferred from the reference vocabulary (e.g. 'gynecologist' ->
+     'gynaecology', 'orthopedist' -> 'orthopaedics', 'anesthesiologist'/'pac' -> 'anaesthesia',
+     'nutritionist'/'dietician' -> 'dietetics', 'physio' -> 'physiotherapy', 'cardiologist' ->
+     'cardiology', 'fertility specialist' -> 'ivf reproductive medicine').
+"""
+
+import json
+import math
+import os
+import re
+from collections import defaultdict
+
+BASE_DIR = "/home/eta/oc/fable/sttft-v2-20261205/evalrun"
+OUTPUTS_DIR = os.path.join(BASE_DIR, "outputs")
+OUTCOMES_PATH = os.path.join(BASE_DIR, "outcomes.jsonl")
+
+ENGINES = ("saaras_fill", "mini", "mini_ctc_base", "ft_v2_nohint")
+REQUIRED_ENGINES = ("mini", "mini_ctc_base", "ft_v2_nohint")
+RUNS = (1, 2, 3)
+THRESHOLD = 0.30
+IGNORED_T0_VALUES = {"other test", "other surgery"}
+
+
+# ---------------------------------------------------------------------------
+# 1. DRUG NORMALISER
+# ---------------------------------------------------------------------------
+
+# Known Indian brand names and fixed-dose combination brands -> canonical ingredients
+BRAND_TO_GENERICS = {
+    # Analgesics / NSAIDs / Muscle relaxants
+    "dolo": ["paracetamol"],
+    "crocin": ["paracetamol"],
+    "calpol": ["paracetamol"],
+    "pacimol": ["paracetamol"],
+    "pyrigesic": ["paracetamol"],
+    "metacin": ["paracetamol"],
+    "fevastin": ["paracetamol"],
+    "paracetamol acton": ["paracetamol"],
+    "combiflam": ["ibuprofen", "paracetamol"],
+    "ibugesic": ["ibuprofen"],
+    "ibugesic plus": ["ibuprofen", "paracetamol"],
+    "brufen": ["ibuprofen"],
+    "flexon": ["ibuprofen", "paracetamol"],
+    "zerodol": ["aceclofenac"],
+    "zerodol p": ["aceclofenac", "paracetamol"],
+    "zerodol sp": ["aceclofenac", "paracetamol", "serratiopeptidase"],
+    "zerodol mr": ["aceclofenac", "tizanidine"],
+    "zerodol th": ["aceclofenac", "thiocolchicoside"],
+    "hifenac": ["aceclofenac"],
+    "hifenac p": ["aceclofenac", "paracetamol"],
+    "hifenac sp": ["aceclofenac", "paracetamol", "serratiopeptidase"],
+    "hifenac mr": ["aceclofenac", "tizanidine"],
+    "aceclo": ["aceclofenac"],
+    "aceclo plus": ["aceclofenac", "paracetamol"],
+    "signoflam": ["aceclofenac", "paracetamol", "serratiopeptidase"],
+    "dolokind": ["aceclofenac"],
+    "dolokind plus": ["aceclofenac", "paracetamol"],
+    "nucoxia": ["etoricoxib"],
+    "nucoxia mr": ["etoricoxib", "thiocolchicoside"],
+    "nucoxia p": ["etoricoxib", "paracetamol"],
+    "etoshine": ["etoricoxib"],
+    "etoshine mr": ["etoricoxib", "thiocolchicoside"],
+    "etozox": ["etoricoxib"],
+    "voveran": ["diclofenac"],
+    "dynapar": ["diclofenac"],
+    "reactin": ["diclofenac"],
+    "diclomol": ["diclofenac", "paracetamol"],
+    "diclomol sp": ["diclofenac", "paracetamol", "serratiopeptidase"],
+    "volini": ["diclofenac", "linseed", "methyl salicylate", "menthol"],
+    "omnigel": ["diclofenac", "linseed", "methyl salicylate", "menthol"],
+    "moov": ["diclofenac", "linseed", "methyl salicylate", "menthol"],
+    "volitra": ["diclofenac", "linseed", "methyl salicylate", "menthol"],
+    "myoril": ["thiocolchicoside"],
+    "myoril plus": ["aceclofenac", "thiocolchicoside"],
+    "ultracet": ["tramadol", "paracetamol"],
+    "meftal": ["mefenamic acid"],
+    "meftal forte": ["mefenamic acid", "paracetamol"],
+    "meftal spas": ["mefenamic acid", "dicyclomine"],
+    "cyclopam": ["dicyclomine", "paracetamol"],
+    "drotin": ["drotaverine"],
+    "drotin m": ["drotaverine", "mefenamic acid"],
+    "buscopan": ["hyoscine"],
+    "chymoral": ["trypsin", "chymotrypsin"],
+    "chymoral forte": ["trypsin", "chymotrypsin"],
+    "naprosyn": ["naproxen"],
+    "naxdom": ["naproxen", "domperidone"],
+    # Acid suppressants / GI
+    "pan": ["pantoprazole"],
+    "pan d": ["pantoprazole", "domperidone"],
+    "pan dsr": ["pantoprazole", "domperidone"],
+    "pantocid": ["pantoprazole"],
+    "pantocid d": ["pantoprazole", "domperidone"],
+    "pantocid dsr": ["pantoprazole", "domperidone"],
+    "pantocid it": ["pantoprazole", "itopride"],
+    "pantop": ["pantoprazole"],
+    "pantop d": ["pantoprazole", "domperidone"],
+    "pantop dsr": ["pantoprazole", "domperidone"],
+    "pantop it": ["pantoprazole", "itopride"],
+    "pantodac": ["pantoprazole"],
+    "pantodac dsr": ["pantoprazole", "domperidone"],
+    "nexpro": ["esomeprazole"],
+    "nexpro rd": ["esomeprazole", "domperidone"],
+    "nexpro it": ["esomeprazole", "itopride"],
+    "sompraz": ["esomeprazole"],
+    "sompraz d": ["esomeprazole", "domperidone"],
+    "sompraz it": ["esomeprazole", "itopride"],
+    "raciper": ["esomeprazole"],
+    "raciper d": ["esomeprazole", "domperidone"],
+    "esomac": ["esomeprazole"],
+    "esomac d": ["esomeprazole", "domperidone"],
+    "omez": ["omeprazole"],
+    "omez d": ["omeprazole", "domperidone"],
+    "ocid": ["omeprazole"],
+    "ocid d": ["omeprazole", "domperidone"],
+    "razo": ["rabeprazole"],
+    "razo d": ["rabeprazole", "domperidone"],
+    "rablet": ["rabeprazole"],
+    "rablet d": ["rabeprazole", "domperidone"],
+    "rabicip": ["rabeprazole"],
+    "rabicip d": ["rabeprazole", "domperidone"],
+    "cyra": ["rabeprazole"],
+    "cyra d": ["rabeprazole", "domperidone"],
+    "veloz": ["rabeprazole"],
+    "veloz d": ["rabeprazole", "domperidone"],
+    "ganaton": ["itopride"],
+    "ganaton total": ["pantoprazole", "itopride"],
+    "gaviscon": ["sod alginate", "sod bicarb", "cal carb"],
+    "sucrafil": ["sucralfate"],
+    "sucral": ["sucralfate"],
+    "mucaine": ["aluminium hydroxide", "magnesium", "oxetacaine"],
+    "ondem": ["ondansetron"],
+    "emeset": ["ondansetron"],
+    "vomikind": ["ondansetron"],
+    "zofran": ["ondansetron"],
+    "domstal": ["domperidone"],
+    "vomistop": ["domperidone"],
+    "perinorm": ["metoclopramide"],
+    "duphalac": ["lactulose"],
+    "looz": ["lactulose"],
+    "lactifiber": ["ispaghula", "lactitol"],
+    "fybogel": ["ispaghula"],
+    "isabgol": ["ispaghula"],
+    "peglec": ["polyethylene glycol"],
+    "peglax": ["polyethylene glycol"],
+    "movicol": ["polyethylene glycol"],
+    "forlax": ["polyethylene glycol"],
+    "miralax": ["polyethylene glycol"],
+    "dulcolax": ["bisacodyl"],
+    "cremaffin": ["liquid paraffin", "milk of magnesia"],
+    "udiliv": ["ursodeoxycholic acid"],
+    "ursokol": ["ursodeoxycholic acid"],
+    "rifagut": ["rifaximin"],
+    "normaxin": ["chlordiazepoxide", "clidinium", "dicyclomine"],
+    # Antibiotics / Antifungals / Antivirals
+    "augmentin": ["amoxycillin", "clavulanic acid"],
+    "amoxyclav": ["amoxycillin", "clavulanic acid"],
+    "amoxiclav": ["amoxycillin", "clavulanic acid"],
+    "co-amoxiclav": ["amoxycillin", "clavulanic acid"],
+    "co amoxiclav": ["amoxycillin", "clavulanic acid"],
+    "clavam": ["amoxycillin", "clavulanic acid"],
+    "moxikind cv": ["amoxycillin", "clavulanic acid"],
+    "mox cv": ["amoxycillin", "clavulanic acid"],
+    "advent": ["amoxycillin", "clavulanic acid"],
+    "mox": ["amoxycillin"],
+    "novamox": ["amoxycillin"],
+    "almox": ["amoxycillin"],
+    "azithral": ["azithromycin"],
+    "azee": ["azithromycin"],
+    "aziwok": ["azithromycin"],
+    "

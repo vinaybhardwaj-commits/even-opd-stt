@@ -1,0 +1,23 @@
+{
+ "steps": 2484,
+ "base": {
+  "step": 0,
+  "tag": "base",
+  "dev_wer": 0.24258,
+  "clin_recall": 0.8696,
+  "clin_n": 23,
+  "ls_wer": 0.01887,
+  "eval_sec": 154.3
+ },
+ "best": {
+  "step": 2484,
+  "tag": "s2484",
+  "dev_wer": 0.17786,
+  "clin_recall": 0.8696,
+  "clin_n": 23,
+  "ls_wer": 0.02023,
+  "eval_sec": 165.7,
+  "guard_ok": true
+ },
+ "sec": 7328
+}

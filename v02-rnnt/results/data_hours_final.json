@@ -1,0 +1,10 @@
+{
+ "dev_hi": 2.71,
+ "dev_kn": 3.76,
+ "dev_te": 0.51,
+ "train_hi": 31.96,
+ "train_kn": 32.33,
+ "train_te": 6.85,
+ "train_total": 71.15,
+ "dev_total": 6.98
+}

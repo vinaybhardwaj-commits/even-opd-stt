@@ -1,0 +1,60 @@
+# version	local_path	r2_key (under stt-models/<version>/)	note
+v0.1	public: ai4bharat/indic-conformer-600m-multilingual (HF, MIT)	-	base model
+v0.1	~/oc/fable/sttft-v2-20261205/out/pkg/indicconformer600m_consult_ft_v1.nemo	indicconformer600m_consult_ft_v1.nemo	NeMo-layout package, CTC fine-tune
+v0.1	~/oc/fable/sttft-v2-20261205/out/pkg/onnx_dropin/encoder.onnx	onnx_dropin/encoder.onnx	
+v0.1	~/oc/fable/sttft-v2-20261205/out/pkg/onnx_dropin/ctc_decoder.onnx	onnx_dropin/ctc_decoder.onnx	
+v0.1	~/oc/fable/sttft-v2-20261205/out/best.pt	best.pt	raw training checkpoint of the package above
+v0.2	~/oc/fable/gcp-evac-20261206/eta-ft-gpu5/sttft-v3-20261205/work/winner.pt	winner.pt	stage A CTC winner = lr3e-4 run (encoder + CTC head)
+v0.2	~/oc/fable/gcp-evac-20261206/eta-ft-gpu5/sttft-v3-20261205/work/rnnt_best.pt	rnnt_best.pt	stage B RNNT heads on frozen winner encoder
+v0.2	~/oc/fable/gcp-evac-20261206/eta-ft-gpu5/sttft-v3-20261205/work/lr1e-4/ckpt/best_ok.pt	sweep/lr1e-4_best_ok.pt	sweep candidate
+v0.4	public: openai/whisper-large-v3 (HF, Apache-2.0)	-	Whisper base of the unified track
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/added_tokens.json	whisper/best/added_tokens.json	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/config.json	whisper/best/config.json	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/generation_config.json	whisper/best/generation_config.json	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/merges.txt	whisper/best/merges.txt	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/model-00001-of-00002.safetensors	whisper/best/model-00001-of-00002.safetensors	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/model-00002-of-00002.safetensors	whisper/best/model-00002-of-00002.safetensors	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/model.safetensors.index.json	whisper/best/model.safetensors.index.json	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/normalizer.json	whisper/best/normalizer.json	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/preprocessor_config.json	whisper/best/preprocessor_config.json	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/special_tokens_map.json	whisper/best/special_tokens_map.json	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/tokenizer_config.json	whisper/best/tokenizer_config.json	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/best/vocab.json	whisper/best/vocab.json	Whisper fine-tune, best step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/added_tokens.json	whisper/final/added_tokens.json	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/config.json	whisper/final/config.json	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/generation_config.json	whisper/final/generation_config.json	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/merges.txt	whisper/final/merges.txt	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/model-00001-of-00002.safetensors	whisper/final/model-00001-of-00002.safetensors	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/model-00002-of-00002.safetensors	whisper/final/model-00002-of-00002.safetensors	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/model.safetensors.index.json	whisper/final/model.safetensors.index.json	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/normalizer.json	whisper/final/normalizer.json	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/preprocessor_config.json	whisper/final/preprocessor_config.json	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/special_tokens_map.json	whisper/final/special_tokens_map.json	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/tokenizer_config.json	whisper/final/tokenizer_config.json	Whisper fine-tune, final step
+v0.4	~/oc/fable/gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206/work/whisper/final/vocab.json	whisper/final/vocab.json	Whisper fine-tune, final step
+whisper-en-v0.1	public: openai/whisper-large-v3-turbo (HF, MIT)	-	base model
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/added_tokens.json	hf/added_tokens.json	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/config.json	hf/config.json	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/generation_config.json	hf/generation_config.json	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/merges.txt	hf/merges.txt	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/model.safetensors	hf/model.safetensors	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/normalizer.json	hf/normalizer.json	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/preprocessor_config.json	hf/preprocessor_config.json	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/special_tokens_map.json	hf/special_tokens_map.json	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/tokenizer_config.json	hf/tokenizer_config.json	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/hf/vocab.json	hf/vocab.json	HF fp16 package
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/ggml-whisper-large-v3-turbo-consult-en-v01-f16.bin	ggml/ggml-whisper-large-v3-turbo-consult-en-v01-f16.bin	
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/pkg/ggml-whisper-large-v3-turbo-consult-en-v01-q5_0.bin	ggml/ggml-whisper-large-v3-turbo-consult-en-v01-q5_0.bin	
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/ckpt/best.pt	ckpt/best.pt	raw fp32 checkpoint
+whisper-en-v0.1	~/oc/fable/whisperft-20261206/out/ckpt/final.pt	ckpt/final.pt	raw fp32 checkpoint
+whisper-clin-lever-b	public: openai/whisper-large-v3-turbo (HF, MIT)	-	base model
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/added_tokens.json	hf/added_tokens.json	Lever B best, HF fp16
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/config.json	hf/config.json	Lever B best, HF fp16
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/generation_config.json	hf/generation_config.json	Lever B best, HF fp16
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/merges.txt	hf/merges.txt	Lever B best, HF fp16
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/model.safetensors	hf/model.safetensors	Lever B best, HF fp16
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/normalizer.json	hf/normalizer.json	Lever B best, HF fp16
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/preprocessor_config.json	hf/preprocessor_config.json	Lever B best, HF fp16
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/special_tokens_map.json	hf/special_tokens_map.json	Lever B best, HF fp16
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/tokenizer_config.json	hf/tokenizer_config.json	Lever B best, HF fp16
+whisper-clin-lever-b	~/oc/fable/whisperft-ctx-20261206/out/lever_b/model_best_fp16/vocab.json	hf/vocab.json	Lever B best, HF fp16

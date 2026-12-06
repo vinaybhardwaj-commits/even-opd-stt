@@ -1,0 +1,133 @@
+{
+ "rule": "lowest dev CER with FLEURS <= +10% of base; clin recall logged only",
+ "runs": [
+  {
+   "run": "lr1e-4",
+   "lr": "1e-4",
+   "n_evals": 5,
+   "qualifying": 5,
+   "best_qualifying": {
+    "step": 100,
+    "lr": 1.1656154047303691e-07,
+    "cer": 0.24441178684533546,
+    "by_lang": {
+     "kn": 0.2695,
+     "hi": 0.2139,
+     "te": 0.3732
+    },
+    "fleurs": 0.02084830664356965,
+    "clin_recall": 0.7,
+    "clin_n": 10,
+    "all_latin_recall": 0.5454545454545454,
+    "ok_f": true,
+    "ok_c": true
+   },
+   "base_dev_cer": 0.33589358026051924,
+   "base_fleurs": 0.020770723307583446,
+   "final": {
+    "step": 102,
+    "lr": 0.0,
+    "cer": 0.2447621839880144,
+    "by_lang": {
+     "kn": 0.2706,
+     "hi": 0.2135,
+     "te": 0.3763
+    },
+    "fleurs": 0.02081034432877318,
+    "clin_recall": 0.7,
+    "clin_n": 10,
+    "all_latin_recall": 0.5454545454545454,
+    "ok_f": true,
+    "ok_c": true
+   },
+   "min_cer_any": 0.24441178684533546,
+   "has_best_ok": true
+  },
+  {
+   "run": "lr3e-4",
+   "lr": "3e-4",
+   "n_evals": 5,
+   "qualifying": 4,
+   "best_qualifying": {
+    "step": 100,
+    "lr": 3.496846214191107e-07,
+    "cer": 0.24629089498415532,
+    "by_lang": {
+     "kn": 0.2746,
+     "hi": 0.2126,
+     "te": 0.3572
+    },
+    "fleurs": 0.02149823967270971,
+    "clin_recall": 0.6,
+    "clin_n": 10,
+    "all_latin_recall": 0.5,
+    "ok_f": true,
+    "ok_c": true
+   },
+   "base_dev_cer": 0.33589358026051924,
+   "base_fleurs": 0.020770723307583446,
+   "final": {
+    "step": 102,
+    "lr": 0.0,
+    "cer": 0.24708511299010727,
+    "by_lang": {
+     "kn": 0.2761,
+     "hi": 0.2126,
+     "te": 0.3572
+    },
+    "fleurs": 0.02160134233340919,
+    "clin_recall": 0.6,
+    "clin_n": 10,
+    "all_latin_recall": 0.5,
+    "ok_f": true,
+    "ok_c": true
+   },
+   "min_cer_any": 0.24629089498415532,
+   "has_best_ok": true
+  },
+  {
+   "run": "lr3e-5",
+   "lr": "3e-5",
+   "n_evals": 5,
+   "qualifying": 5,
+   "best_qualifying": {
+    "step": 75,
+    "lr": 5.936454157183583e-06,
+    "cer": 0.24851869186262582,
+    "by_lang": {
+     "kn": 0.2762,
+     "hi": 0.2152,
+     "te": 0.3763
+    },
+    "fleurs": 0.021209733813861785,
+    "clin_recall": 0.7,
+    "clin_n": 10,
+    "all_latin_recall": 0.5909090909090909,
+    "ok_f": true,
+    "ok_c": true
+   },
+   "base_dev_cer": 0.33589358026051924,
+   "base_fleurs": 0.020770723307583446,
+   "final": {
+    "step": 102,
+    "lr": 0.0,
+    "cer": 0.24922062632567105,
+    "by_lang": {
+     "kn": 0.2783,
+     "hi": 0.2143,
+     "te": 0.382
+    },
+    "fleurs": 0.021388819116691736,
+    "clin_recall": 0.7,
+    "clin_n": 10,
+    "all_latin_recall": 0.5909090909090909,
+    "ok_f": true,
+    "ok_c": true
+   },
+   "min_cer_any": 0.24851869186262582,
+   "has_best_ok": true
+  }
+ ],
+ "winner": "lr1e-4",
+ "flag": null
+}

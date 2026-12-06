@@ -1,0 +1,4 @@
+# Patches for the NEXT build (not applied to the live Lever B run)
+1. lb-refute-model_F1_F4.patch: F1 (important, inherited from v0.1): `labels` with -100 on the <|en|><|transcribe|> positions makes HF build decoder_input_ids with pad (50257) there, so training sees <|sot|><|eot|><|eot|><|notimestamps|> while inference sees <|sot|><|en|><|transcribe|><|notimestamps|>. Patch passes explicit decoder_input_ids built from the unmasked ids. F4: whole-word term matching. Apply with `patch -p1` in the tree, re-run the smoke before any GPU use.
+2. fix_exclude_leaky_windows.patch (lb-refute-data F1): `--exclude_ids leaky_train_window_ids.txt` removes 82 train windows whose audio overlaps held-out consults by room and wall-clock time; build_data.py should also exclude by room+time overlap.
+Lever B vs v0.1 stays like-for-like because both carry the same F1 defect.

@@ -1,0 +1,134 @@
+{
+ "n": {
+  "train_windows": 26523,
+  "dev_windows": 1631,
+  "heldout_uids": 600,
+  "heldout_patients_tsv": 594
+ },
+ "leak_train": {
+  "uid_in_heldout600": 0,
+  "patient_in_heldout600": 0,
+  "consults": 1470,
+  "patients": 1116
+ },
+ "leak_dev": {
+  "uid_in_heldout600": 0,
+  "patient_in_heldout600": 0,
+  "consults": 82,
+  "patients": 60
+ },
+ "builder_files": {
+  "uids_eq_tsv": true,
+  "tsv_patients_subset_of_builder": true,
+  "builder_patients": 594
+ },
+ "patient_map_union": {
+  "train_dev_uids": 1552,
+  "uids_with_>1_patient_key": 0,
+  "uids_where_ANY_key_is_heldout_patient": 0,
+  "record_key_not_in_any_map": 0,
+  "uids_absent_from_all_maps": 0
+ },
+ "audio_overlap": {
+  "heldout_audio_paths": 600,
+  "train_dev_audio_paths": 1552,
+  "identical_paths": 0,
+  "heldout_with_reb_sha": 256,
+  "traindev_with_reb_sha": 235,
+  "shared_audio_sha256": 1,
+  "heldout_vs_traindev_same_room_time_overlap_gt5s": 80
+ },
+ "dev_split": {
+  "patient_overlap": 0,
+  "uid_overlap": 0,
+  "window_id_overlap": 0,
+  "dev_patients": 60,
+  "train_patients": 1116,
+  "dev_patient_frac": 0.051,
+  "dev_window_frac": 0.0579,
+  "dev_patients_hash_is_dev": 60,
+  "train_patients_hash_is_dev": 0,
+  "train_dev_shared_audio_sha256": 1,
+  "dev_texts_ge8w_identical_in_train": 3
+ },
+ "clin_train": {
+  "label_status": {
+   "already_correct": 167,
+   "unresolved": 190,
+   "heard_in_text_kept": 102,
+   "replaced_heard_with_canonical": 15,
+   "replaced_term_span": 62
+  },
+  "windows_with_good_label": 309,
+  "windows_with_term_match(has_clin)": 290,
+  "good_labels": 346,
+  "good_labels_matched": 322,
+  "match_rate_by_type": {
+   "drug": {
+    "n": 228,
+    "matched": 210,
+    "rate": 0.921
+   },
+   "test": {
+    "n": 67,
+    "matched": 61,
+    "rate": 0.91
+   },
+   "dx": {
+    "n": 48,
+    "matched": 48,
+    "rate": 1.0
+   },
+   "proc": {
+    "n": 3,
+    "matched": 3,
+    "rate": 1.0
+   }
+  },
+  "char_spans_total": 387,
+  "labels_matched_in_text_but_in_no_single_segment": 0
+ },
+ "clin_dev": {
+  "label_status": {
+   "already_correct": 12,
+   "heard_in_text_kept": 8,
+   "unresolved": 10,
+   "replaced_term_span": 1,
+   "replaced_heard_with_canonical": 2
+  },
+  "windows_with_good_label": 19,
+  "windows_with_term_match(has_clin)": 19,
+  "good_labels": 23,
+  "good_labels_matched": 22,
+  "match_rate_by_type": {
+   "test": {
+    "n": 10,
+    "matched": 10,
+    "rate": 1.0
+   },
+   "drug": {
+    "n": 8,
+    "matched": 7,
+    "rate": 0.875
+   },
+   "dx": {
+    "n": 5,
+    "matched": 5,
+    "rate": 1.0
+   }
+  },
+  "char_spans_total": 30,
+  "labels_matched_in_text_but_in_no_single_segment": 0
+ },
+ "label_fields": {
+  "term": 536,
+  "type": 536,
+  "status": 536,
+  "key": 346,
+  "strict": 190,
+  "heard": 102,
+  "from": 77,
+  "to": 77,
+  "score": 62
+ }
+}

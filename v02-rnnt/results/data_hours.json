@@ -1,0 +1,23 @@
+{
+ "hours": {
+  "dev_hi": 3.29,
+  "dev_kn": 4.99,
+  "dev_te": 0.55,
+  "train_hi": 40.82,
+  "train_kn": 45.4,
+  "train_te": 8.33
+ },
+ "utts": {
+  "dev_hi": 1446,
+  "dev_kn": 2154,
+  "dev_te": 292,
+  "train_hi": 17132,
+  "train_kn": 18341,
+  "train_te": 3620
+ },
+ "consults": {
+  "train": 1380,
+  "dev": 172
+ },
+ "total_hours": 103.38
+}

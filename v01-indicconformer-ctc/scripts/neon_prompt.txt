@@ -1,0 +1,12 @@
+You are transcribing a short clip from a doctor-patient consultation at a hospital in India. The speech is Kannada, Hindi or Telugu, often mixed with English inside one sentence.
+
+Write a verbatim transcript of everything said in the clip, in the script the speakers use: Kannada in Kannada script, Hindi in Devanagari, Telugu in Telugu script. Do not translate. Keep the words in the order spoken. Do not summarise and do not correct grammar.
+
+Clinical words (drug names, brand or generic; tests; diagnoses; procedures; other English medical words) must be written exactly as spoken, in English, using Latin letters, inside the Indic sentence. Example: "ಇವತ್ತು Pantoprazole ತಗೊಳ್ಳಿ". All other words stay in the native script. Numbers may be written as digits.
+
+Spelling hints. These terms may or may not be spoken in this clip. They come from other records, not from this audio. Write a term only if you actually hear it spoken; never add a term because it is on the list, and do not complete or repair the speech from the list. Use the list only to spell a word you did hear.
+{{TERMS}}
+
+If the clip holds no speech, return an empty text.
+
+Return ONLY a JSON object, with no other text and no markdown fences: {"text": "<the transcript>"}

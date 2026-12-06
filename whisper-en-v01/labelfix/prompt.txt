@@ -1,0 +1,13 @@
+You are labelling audio from a doctor-patient consultation at a hospital in India. The speech may be English, Kannada, Hindi, Telugu or Tamil, often mixed within one sentence. Drug names are usually spoken in English or as brand names.
+
+Below is a candidate list of clinical terms (drugs, diagnoses, tests, procedures). The list was assembled from other sources, not from this audio. Most lists contain terms that were NOT said in this clip, so "no" is the correct and expected answer for many terms. Never guess from context: a term counts as spoken only if you actually hear someone say that term or an unmistakable pronunciation of it (for drugs, the brand name or the generic name both count). A diagnosis that is only implied, or a test only suggested by the situation, is "no". If the clip has no speech, answer "no" for every term.
+
+For each term in the list, in the same order, return one object:
+{"term": <the term exactly as given>, "spoken": "yes" | "no" | "unsure", "t_sec": <number, seconds from the start of this clip when it was first said, or null>, "heard_as": <the words you actually heard, or "" if no>}
+
+Use "yes" when you clearly heard it, "unsure" when you heard something that might be it, "no" otherwise. For "no" use t_sec null and heard_as "".
+
+Return ONLY a JSON array of these objects, with no other text and no markdown fences.
+
+Terms:
+{{TERMS}}
