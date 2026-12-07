@@ -14,7 +14,7 @@ PAT = {
  "gs_deep": re.compile(r"gs://[A-Za-z0-9._-]+/[^\s'\"`)\]>]+"),
 }
 hits, expl, big, nfiles, total = [], [], [], 0, 0
-OKBUCKET = re.compile(r"gs://clinical-infra-eta-(models|labels)/[A-Za-z0-9._-]+/?$|gs://\.\.\./")  # artifact destination prefixes, no object/id segment
+OKBUCKET = re.compile(r"gs://clinical-infra-eta-(models|labels)/[A-Za-z0-9._-]+/?[.,;]?$|gs://\.\.\./")  # artifact destination prefixes, no object/id segment
 for d, ds, fs in os.walk(root):
     ds[:] = [x for x in ds if x != ".git"]
     for f in fs:
