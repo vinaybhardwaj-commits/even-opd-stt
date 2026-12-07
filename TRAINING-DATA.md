@@ -39,6 +39,8 @@ Written 2026-12-06 by the stt-traindata-research lane (Sonnet 5.5). For the priv
 | v0.4 | Unified model (English, Kannada, Hindi, Telugu) with its own SentencePiece vocabulary. Conformer and Whisper large-v3 configs in `unified-v04-20261206/cfg` | `unified-v04-20261206` (VM copy under `gcp-evac-20261206/eta-ft-gpu6`) |
 | Whisper EN v0.1 | whisper-large-v3-turbo English consult fine-tune | `whisperft-20261206` |
 | Whisper levers | Lever A (prompts, no training) and Lever B (clinical-weighted fine-tune) | `whisperft-ctx-20261206` |
+| v0.5 | Whisper large-v3 round B prod build (see §5b) | `v05-20261206/recipe/manifests/full_prod_b2` |
+| Round C0 | Whisper large-v3 with hint prompts, training in progress (see §5c) | `v05-20261206/recipe/manifests/full_prod_c2` |
 | Label sources | Held-out term labels, held-out definition | `heldout-labels-20261205`, `nextevent-v2-20261205` |
 | Next pool | v0.5 pool and clinical lexicon: briefs only, nothing built | `v05-pool-20261206`, `clinical-lexicon-20261206` |
 
@@ -372,6 +374,66 @@ Totals (computed): 2,626 consults and 1,862 patients in train; 257 consults and 
 
 ### 5.7 Where it lives
 t4 `~/oc/fable/unified-v04-20261206/data/` (`train.jsonl` 47 MB, `dev.jsonl` 3.7 MB, 13 GB in the directory). Windows reference the audio under the v0.2, v0.3 and Whisper data directories (no copy). VM copy: `gcp-evac-20261206/eta-ft-gpu6/unified-v04-20261206` (evac copy). Not in git.
+
+## 5b. v0.5: Whisper large-v3 round B, prod build (`v05-20261206`, run `v05Bprod2`)
+
+Source: `v05-20261206/recipe/manifests/full_prod_b2/report.json` (report, copied). Counts only; manifests, audio and hint lists are not in git.
+
+- **Main rows / hours:** 89,651 / 346.11 h. By language (rows): {'te': 3330, 'kn': 18127, 'hi': 19413, 'en': 48781}. By origin (rows): {'v04': 66722, 'recover': 11631, 'pool': 5255, 'heldout_teacher': 6043}. Includes 6,043 held-out English windows with Saaras v4 teacher text (259 with terms): this is a PROD build, so it must not be scored on the old held-out.
+- **Dev:** 3,534 rows / 13.19 h, 96 patients (patient-disjoint from train; 109 of 205 candidate dev patients overlapped train and were dropped). By language: {'kn': 1543, 'hi': 903, 'te': 248, 'en': 840}.
+- **Synthetic (own file, sampled at a fixed fraction of training samples):** 63,332 rows / 104.47 h, languages {'te': 15856, 'hi': 15848, 'kn': 15846, 'en': 15782}.
+- **Rows with terms (loss-weighted clinical spans):** main 877, by source {'v02': 126, 'whisperft': 203, 'pool': 289, 'heldout': 259}; dev 10.
+- **Pool (label-scale v0.5 pool):** 12,769 rows in, 79 Tamil dropped, 58 dropped for no consult offset, 11,644 train / 988 dev rows before dedupe and filters.
+- **Re-transcription patch (retx):** 338 rows patched.
+- **Filters:** exclude-list drops main 164 / recover 174 / pool 151 rows; duplicate-audio drops main 7,240; room+time drops vs dev 51; recover rows with no patient key dropped 2,604 of 2,962; bad-label-likely drops 2,968.
+- **Unique audio files:** 174,317.
+
+Main hours by source and language:
+
+| source | en | hi | kn | te |
+|---|---|---|---|---|
+| heldout | 26.86 | - | - | - |
+| pool | 7.98 | 2.06 | 3.43 | 0.12 |
+| recover | 18.09 | 10.9 | 12.51 | 2.59 |
+| v02 | - | 36.51 | 40.05 | 7.72 |
+| v03 | - | 17.56 | 8.67 | 0.92 |
+| whisperft | 150.15 | - | - | - |
+
+Recipe: init = v0.4 whisper best (J2, step 3528), 4000 steps, `--synth-frac 0.15 --span-w 2.0`; run code in `v05-whisper/`. Labels are Saaras v4 text (teacher), with the retx patch for term rows. The scored twin is the EVAL build (`full_eval_b`, held-out excluded): main 82,142 rows / 315.62 h, dev 3,535 rows / 96 patients, per `v05-whisper/.bc/RUN-ME-ROUNDB.md` (round B manifests UPDATE 4:30). The shipped weights (MODELS.md, v0.5) are the prod build; the published scores are from the eval build.
+Known leakage: 18 pool rows share boundary audio with 8 fresh v0.6 consults (in the round B training data); report v0.6 numbers only on the 89 untouched consults. Held-out 600 is unaffected in the eval build.
+Where it lives: t4 `~/oc/fable/v05-20261206/recipe/manifests/full_prod_b2/` (not in git).
+
+
+## 5c. Round C0 (`v06Ceval` / `v06Cprod`, manifest `full_prod_c2`; training in progress)
+
+Source: `v05-20261206/recipe/manifests/full_prod_c2/report.json` (report, copied). Counts only; manifests, audio and hint lists are not in git.
+
+- **Main rows / hours:** 89,633 / 346.07 h. By language (rows): {'te': 3330, 'kn': 18123, 'hi': 19408, 'en': 48772}. By origin (rows): {'v04': 66722, 'recover': 11631, 'pool': 5237, 'heldout_teacher': 6043}. Includes 6,043 held-out English windows with Saaras v4 teacher text (259 with terms): this is a PROD build, so it must not be scored on the old held-out.
+- **Dev:** 3,534 rows / 13.19 h, 96 patients (patient-disjoint from train; 109 of 205 candidate dev patients overlapped train and were dropped). By language: {'kn': 1543, 'hi': 903, 'te': 248, 'en': 840}.
+- **Synthetic (own file, sampled at a fixed fraction of training samples):** 63,332 rows / 104.47 h, languages {'te': 15856, 'hi': 15848, 'kn': 15846, 'en': 15782}.
+- **Rows with terms (loss-weighted clinical spans):** main 876, by source {'v02': 126, 'whisperft': 203, 'pool': 288, 'heldout': 259}; dev 10.
+- **Pool (label-scale v0.5 pool):** 12,769 rows in, 79 Tamil dropped, 58 dropped for no consult offset, 11,644 train / 988 dev rows before dedupe and filters.
+- **Re-transcription patch (retx):** 338 rows patched.
+- **Filters:** exclude-list drops main 164 / recover 174 / pool 151 rows; duplicate-audio drops main 7,240; room+time drops vs dev 51; recover rows with no patient key dropped 2,604 of 2,962; bad-label-likely drops 2,968.
+- **Unique audio files:** 174,299.
+
+Main hours by source and language:
+
+| source | en | hi | kn | te |
+|---|---|---|---|---|
+| heldout | 26.86 | - | - | - |
+| pool | 7.96 | 2.05 | 3.42 | 0.12 |
+| recover | 18.09 | 10.9 | 12.51 | 2.59 |
+| v02 | - | 36.51 | 40.05 | 7.72 |
+| v03 | - | 17.56 | 8.67 | 0.92 |
+| whisperft | 150.15 | - | - | - |
+
+- **External Kannada stream (`ext.jsonl`, capped at 15% of samples):** 61,135 rows / 93.92 h, by set and language {'karya_kn|kn': 6663, 'spring_inx_kn|kn': 54472}; audio missing on t4: 0. Licences: `external-data/raw/LICENSES.md` (karya_kn licence UNKNOWN).
+- **Round C changes vs round B:** 18 of 18 listed fresh-overlap pool ids dropped; synthetic fraction 0.05 (was 0.15); doctor hint prompts on 50% of rows (10% of those with a wrong doctor's list); relabel records merged: 0 (the Gemini relabel had not landed when c2 was built, so labels are still round B labels).
+- **Open gates (UNVERIFIED):** bucket-chunk fresh protection not implemented; final.py leak checks not rerun on c2. See `v06-roundC/.bc/ROUNDC-READY.md`.
+- The eval twin `full_eval_c2`: main 83,302 rows / 317.98 h, dev 3,533 rows, 617 term rows (from ROUNDC-READY, copied from its report.json).
+Where it lives: t4 `~/oc/fable/v05-20261206/recipe/manifests/full_prod_c2/` (not in git).
+
 
 ## 6. Held-out and evaluation data
 

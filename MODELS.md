@@ -108,3 +108,49 @@ Eval scores: Lever B vs v0.1 (ft_a0): WER 0.207 vs 0.207 (delta -0.000 [-0.0038,
 | hf/special_tokens_map.json | 2.1 KB | `baea4ea09372eb4fca86b4e4346139fd73cb807d5087e9de0948e971739c3e74` | r2://eta-lab-results/stt-models/whisper-clin-lever-b/hf/special_tokens_map.json | uploaded_verified | Lever B best, HF fp16 |
 | hf/tokenizer_config.json | 276.2 KB | `3c75940dfce3a294fca7041a5faff011677f1b68fa85e47511bb8cf6dccaded6` | r2://eta-lab-results/stt-models/whisper-clin-lever-b/hf/tokenizer_config.json | uploaded_verified | Lever B best, HF fp16 |
 | hf/vocab.json | 1012.3 KB | `e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387` | r2://eta-lab-results/stt-models/whisper-clin-lever-b/hf/vocab.json | uploaded_verified | Lever B best, HF fp16 |
+
+
+## v0.5 (added by hand after the generator ran; not produced by tools/make_models_md.py)
+
+Code: `v05-whisper/` (recipe, decoder, debug and bias studies), card `v05-whisper/release05/MODEL_CARD.md`  
+Whisper large-v3 full fine-tune, round B prod build (run `v05Bprod2`, weights = `best/`, step 4000, dev WER 0.5191), init = v0.4 whisper best (J2). **Not a replacement for Saaras v4** and not deployed. Locations: `gs://clinical-infra-eta-models/even-stt-whisper-v05/` and `r2://eta-cold/stt-models/v0.5/` (R2 bucket `eta-cold`, not `eta-lab-results`; files not re-verified by this update).
+
+Scores (`v05-whisper/.bc/ROUNDB-SCORE.md`) are from the EVAL build (`v05Beval`, same recipe, held-out consults excluded; best step 3200 per `v05-whisper/debugB/ROOT-CAUSE.md`, dev WER 0.5163). The prod weights above were trained with the held-out windows and have no consult decode of their own, so these numbers are expected, not measured, for them.
+
+| | v05B (eval build) | round A | v0.4 whisper (J2) | Saaras v4 |
+|---|---|---|---|---|
+| tm2 recall, 516 frozen consults (95% CI) | 0.509 [0.464, 0.554] | 0.483 | 0.521 | 0.542 [0.499, 0.587] |
+| paired recall minus Saaras | -0.033 [-0.074, +0.006] | -0.059 [-0.100, -0.020] | -0.021 [-0.062, +0.017] | 0 |
+| drug-term recall | 0.512 [0.447, 0.579] | 0.477 | 0.495 | 0.558 [0.494, 0.621] |
+| decoy FIR | 0.013 | 0.011 | 0.012 | 0.015 |
+| consult CER vs Saaras text, 579 consults, raw | 0.666 | 0.544 | 0.551 | n/a |
+| same, with the decode loop guard (`release05/decode_v05.py`) | 0.492 | 0.463 | 0.478 | n/a |
+| FLEURS WER hi / kn / te / en (100 clips each) | 0.251 / 0.529 / 0.839 / 0.053 | 0.317 / 0.603 / 1.052 / 0.053 | 0.302 / 0.693 / 1.051 / 0.053 | n/a |
+| dev WER (600 patient-clean windows) | 0.5163 (base 0.5264) | 0.5076 | 0.5264 | n/a |
+
+Verdict: 3.3 pp below Saaras v4 on clinical term recall (CI includes 0); Telugu unusable (FLEURS WER 0.84); decode-time hint prompts hurt this model (tm2 0.455, `v05-whisper/.bc/HINTS-RESULT.md`); trie/lexicon bias variants do not beat Saaras (`v05-whisper/bias/RESULT.md`).
+
+Every file below is at both `gs://clinical-infra-eta-models/even-stt-whisper-v05/` and `r2://eta-cold/stt-models/v0.5/` under its own name.
+
+| file | size | sha256 |
+|---|---|---|
+| added_tokens.json | 34.6 KB | `3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0` |
+| config.json | 1.3 KB | `8000a7720951ac11303c2640075c3954518c07c3b62a7ab65a6d6949c1c67007` |
+| generation_config.json | 3.8 KB | `00236bbcbddbc94150576e014cba15d0b9adcfc4f70a2fe2bb881bf6d3c71ee8` |
+| merges.txt | 493.9 KB | `2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6` |
+| model-00001-of-00002.safetensors | 5.0 GB | `f2f4c7e4d0a8e14b51aeff5d235e754be255376ddf6d2595e60e2cf2faea0cdb` |
+| model-00002-of-00002.safetensors | 1.2 GB | `69ce2d065642322c74319896e9c42a7c36d8eb7df7f84a8ec4655a23ea070628` |
+| model.safetensors.index.json | 111.6 KB | `42cd1e689ab096987f668b944b9440547114e00ecfe49304e3bc70167234d5b3` |
+| normalizer.json | 52.7 KB | `bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd` |
+| preprocessor_config.json | 340 B | `7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711` |
+| special_tokens_map.json | 2.2 KB | `baea4ea09372eb4fca86b4e4346139fd73cb807d5087e9de0948e971739c3e74` |
+| state.json | 41 B | `841a149701c7394c75d9367c4038d4961de01eac5d4b12559946fd11b0065a35` |
+| tokenizer_config.json | 282.9 KB | `3c75940dfce3a294fca7041a5faff011677f1b68fa85e47511bb8cf6dccaded6` |
+| vocab.json | 1.0 MB | `e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387` |
+| decode_v05.py | 4.8 KB | `af070a606dbc01171e6358b6d842eebd5f0124d80dfc9b062d7f146f49241991` |
+| MODEL_CARD.md | 4.0 KB | `0f333b5a6a18603cba636fbcc56caf3abb2f2630704a695839583f1d1185d783` |
+
+Sizes are of the local release directory (`release05/model/`, plus the card and decoder). SHA256SUMS itself is not listed in the file; hashes are copied from `release05/SHA256SUMS`.
+
+### Damaged local J2 file (v0.4 whisper, the v0.5 init)
+The local t4 copy `unified-v04-20261206/out/modal/v04_whisper_best_fp16` was overwritten in its first ~1 MB and must not be used. The Modal Volume copy that round A/B/C training initialised from is intact: the BASE dev WER 0.5264 was reproduced from it. Whether the v0.4 weights uploaded to R2 (table above) came from the damaged file was not checked here (UNVERIFIED).
