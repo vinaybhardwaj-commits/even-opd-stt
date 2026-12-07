@@ -6,7 +6,7 @@ import os, re, sys
 root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), ".."))
 report = sys.argv[2] if len(sys.argv) > 2 else None
 PAT = {
- "mobile10": re.compile(r"(?<![\d.])(?:\+?91[- ]?)?[6-9]\d{9}(?![\d])"),
+ "mobile10": re.compile(r"(?<![\w.])(?:\+?91[- ]?)?[6-9]\d{9}(?![\w])"),
  "email": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"),
  "ipv4": re.compile(r"(?<![\d.])(?!127\.0\.0\.1\b|0\.0\.0\.0\b)(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)"),
  "uhid": re.compile(r"UHI" + r"D-|\bIP-\d+"),
