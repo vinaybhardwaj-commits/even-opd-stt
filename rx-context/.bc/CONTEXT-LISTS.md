@@ -1,0 +1,7 @@
+# Orchestrator brief 06:30 IST: per-consult doctor drug/test hint lists from data we already have. No new SQL, no spend.
+Inputs on t4: ~/oc/fable/lexfix-20261206/out/lexfix_doctor_day_drugs.csv and lexfix_doctor_day_inv.csv (doctor_uid, d, term, generic_name, n), work/sql/rxfix_meds_all.csv / rxfix_inv_all.csv (consult_uid, rx, timestamp, terms), and the consult -> doctor/date mapping already used by the recipe/pool manifests (find it; do not guess).
+Build for every consult in the training manifests (full_eval_b, pool), the frozen held-out 572 and the fresh v06 set:
+  hints = that doctor's drugs + investigations prescribed in the 90 days STRICTLY BEFORE the consult date (never the consult's own Rx, never same-day), ranked by count, top 30, brand + generic forms.
+Report (work/context/REPORT.md, max 25 lines): coverage = share of each consult's own signed Rx terms that appear in its hint list (overall, drugs vs tests, by doctor tier: top-10 doctors vs rest), split train / frozen / fresh; median list length; consults with no hint (new doctor). This tells us how much the hint lever can add before we train.
+Outputs: work/context/hints_{train,frozen,fresh}.jsonl {consult_uid, doctor_uid, date, hints:[...]}. Also 3 decoy terms per consult (formulary drugs this doctor never prescribed) for training.
+Do not touch recipe manifests or trainer. ubus eta-stt-orch@cowork max 8 lines. Report the model that served you.
