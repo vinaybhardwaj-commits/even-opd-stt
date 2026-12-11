@@ -1,0 +1,86 @@
+{
+ "lang": "kn",
+ "n_clips": 16,
+ "ref": {
+  "latin_share": 0.422
+ },
+ "runs": {
+  "v06C1_none_w30": {
+   "cer": 0.5305,
+   "sub": 0.085,
+   "del": 0.4142,
+   "ins": 0.0312,
+   "len_ratio": 0.617,
+   "latin_share": 0.422,
+   "dist_to_saaras": 0.5294
+  },
+  "D-a_auto_w30": {
+   "cer": 0.5779,
+   "sub": 0.0837,
+   "del": 0.4721,
+   "ins": 0.0221,
+   "len_ratio": 0.55,
+   "latin_share": 0.274,
+   "dist_to_saaras": 0.579
+  },
+  "D-b_auto_w30": {
+   "cer": 0.5029,
+   "sub": 0.0709,
+   "del": 0.3951,
+   "ins": 0.0369,
+   "len_ratio": 0.642,
+   "latin_share": 0.383,
+   "dist_to_saaras": 0.4957
+  },
+  "v06C1_none_w15_rp11": {
+   "cer": 0.329,
+   "sub": 0.0974,
+   "del": 0.1472,
+   "ins": 0.0844,
+   "len_ratio": 0.937,
+   "latin_share": 0.518,
+   "dist_to_saaras": 0.3052
+  },
+  "D-a_auto_w15_rp11": {
+   "cer": 0.3439,
+   "sub": 0.0975,
+   "del": 0.1506,
+   "ins": 0.0959,
+   "len_ratio": 0.945,
+   "latin_share": 0.384,
+   "dist_to_saaras": 0.3176
+  },
+  "D-b_auto_w15_rp11": {
+   "cer": 0.2843,
+   "sub": 0.0807,
+   "del": 0.1167,
+   "ins": 0.087,
+   "len_ratio": 0.97,
+   "latin_share": 0.421,
+   "dist_to_saaras": 0.2551
+  }
+ },
+ "saaras_v4_vs_ref": {
+  "cer": 0.1372,
+  "sub": 0.0356,
+  "del": 0.0244,
+  "ins": 0.0772,
+  "len_ratio": 1.053,
+  "latin_share": 0.456
+ },
+ "train": {
+  "main_hours": {
+   "en": 163.1,
+   "kn": 82.5,
+   "hi": 48.9,
+   "te": 15.4
+  },
+  "ext_hours": {},
+  "label_latin_share": {
+   "en": 0.968,
+   "kn": 0.369,
+   "hi": 0.386,
+   "te": 0.325
+  }
+ }
+}

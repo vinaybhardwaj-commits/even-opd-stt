@@ -26,7 +26,8 @@ def convert(src: str, dst: str):
     rd.commit(); return "converted"
 
 @app.function(image=img, gpu="A10G", cpu=8, memory=32768, timeout=3 * 3600, scaledown_window=60, volumes={"/vol": eta.read_only(), "/rd": rd})
-def decode(ct: str, tag: str, lang: str, sets: str = "heldout,halluc,tts,dec", win: int = 30, dev_per_lang: int = 150):
+def decode(ct: str, tag: str, lang: str, sets: str = "heldout,halluc,tts,dec", win: int = 30, dev_per_lang: int = 150, rp: float = 1.0, nrng: int = 0):
+    """rp / nrng: optional CT2 repetition_penalty / no_repeat_ngram_size (decoder-side loop control; defaults = the v0.6 contract)"""
     import os, json, zlib, time, numpy as np, soundfile as sf, ctranslate2
     from transformers import WhisperProcessor
     def collapse(t, maxk=2):
@@ -105,12 +106,12 @@ def decode(ct: str, tag: str, lang: str, sets: str = "heldout,halluc,tts,dec", w
                 if lang == "oracle" and ol in LT: lg.append(ol); continue
                 d = {t.strip("<|>"): p for t, p in det[k]}; lg.append(max(LANGS, key=lambda L: d.get(L, 0.0)))
             prompts = [[SOT, LT[L], TRN, NOTS] for L in lg]
-        r1 = M.generate(feats, prompts, beam_size=1, max_length=MAXNEW, suppress_blank=False)   # allow an immediate end-of-text (empty output) for every model
+        r1 = M.generate(feats, prompts, beam_size=1, max_length=MAXNEW, suppress_blank=False, repetition_penalty=rp, no_repeat_ngram_size=nrng)   # allow an immediate end-of-text (empty output) for every model
         ids = [r.sequences_ids[0] for r in r1]; txt = [tok.decode(q, skip_special_tokens=True).strip() for q in ids]
         loopi = [j for j, t in enumerate(txt) if len(t) >= 100 and cratio(t) > CR]; final = list(txt)
         if loopi:
             sub = ctranslate2.StorageView.from_array(np.ascontiguousarray(np.stack([B[j][2] for j in loopi]).astype(np.float16)))
-            r2 = M.generate(sub, [prompts[j] for j in loopi], beam_size=1, sampling_topk=0, sampling_temperature=0.2, max_length=MAXNEW)
+            r2 = M.generate(sub, [prompts[j] for j in loopi], beam_size=1, sampling_topk=0, sampling_temperature=0.2, max_length=MAXNEW, repetition_penalty=rp, no_repeat_ngram_size=nrng)
             for q, j in enumerate(loopi):
                 t2 = tok.decode(r2[q].sequences_ids[0], skip_special_tokens=True).strip()
                 if cratio(t2) < cratio(txt[j]): final[j] = t2
@@ -143,11 +144,11 @@ def average(srcs: str, out: str):
     rd.commit(); return out
 
 @app.local_entrypoint()
-def main(model: str, tag: str, lang: str = "auto", ct: str = "", sets: str = "heldout,halluc,tts,dec", win: int = 30, avg: str = ""):
+def main(model: str, tag: str, lang: str = "auto", ct: str = "", sets: str = "heldout,halluc,tts,dec", win: int = 30, avg: str = "", rp: float = 1.0, nrng: int = 0):
     ct = ct or "/rd/models/ct2-" + tag.split("_")[0]
     import os
     if avg: print(average.remote(avg, model))
-    print(convert.remote(model, ct)); r = decode.remote(ct, tag, lang, sets, win)
+    print(convert.remote(model, ct)); r = decode.remote(ct, tag, lang, sets, win, 150, rp, nrng)
     O = os.environ.get("RD_EVAL_LOCAL", "/workspace/round-d/private/evals") + "/" + tag; os.makedirs(O, exist_ok=True)
     for sn, txt in r.pop("files").items(): open("%s/%s__clean.jsonl" % (O, sn), "w").write(txt)
     print(r, "->", O)

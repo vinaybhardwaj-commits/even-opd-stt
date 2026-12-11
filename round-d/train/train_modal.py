@@ -34,9 +34,10 @@ def train(run: str, manifests: str, steps: int, init: str, lr: float, ext_frac: 
     return {"run": run, "done": done}
 
 @app.local_entrypoint()
-def main(run: str, manifests: str, steps: int = 4000, init: str = C1, lr: float = 5e-6, ext_frac: float = 0.12, eval_every: int = 500, extra: str = ""):
+def main(run: str, manifests: str, steps: int = 4000, init: str = C1, lr: float = 5e-6, ext_frac: float = 0.12, eval_every: int = 500, extra: str = "", gpu: str = "", ngpu: int = 4):
+    fn = train.with_options(gpu=gpu) if gpu else train   # e.g. --gpu H100:2 --ngpu 2 when A100x4 has no capacity (global batch is world-size independent)
     for k in range(4):   # chain past the 5.6 h deadline if needed
-        r = train.remote(run, manifests, steps, init, lr, ext_frac, eval_every, extra); print(r)
+        r = fn.remote(run, manifests, steps, init, lr, ext_frac, eval_every, extra, ngpu); print(r)
         if r.get("done"): break
 
 @app.function(image=img, gpu="A100-80GB", cpu=8, memory=65536, timeout=1800, volumes={"/vol": eta.read_only(), "/rd": rd})

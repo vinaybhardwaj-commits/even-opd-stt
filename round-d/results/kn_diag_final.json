@@ -1,0 +1,44 @@
+{
+ "lang": "kn",
+ "n_clips": 16,
+ "ref": {
+  "latin_share": 0.422
+ },
+ "runs": {
+  "v06C1_none_w15_rp115": {
+   "cer": 0.3289,
+   "sub": 0.0996,
+   "del": 0.1397,
+   "ins": 0.0895,
+   "len_ratio": 0.95,
+   "latin_share": 0.546,
+   "dist_to_saaras": 0.3048
+  },
+  "D-b_auto_w15_rp115": {
+   "cer": 0.2836,
+   "sub": 0.0788,
+   "del": 0.1171,
+   "ins": 0.0877,
+   "len_ratio": 0.971,
+   "latin_share": 0.431,
+   "dist_to_saaras": 0.2565
+  },
+  "D-c_auto_w15_rp115": {
+   "cer": 0.3271,
+   "sub": 0.1117,
+   "del": 0.1197,
+   "ins": 0.0958,
+   "len_ratio": 0.976,
+   "latin_share": 0.426,
+   "dist_to_saaras": 0.2964
+  }
+ },
+ "saaras_v4_vs_ref": {
+  "cer": 0.1372,
+  "sub": 0.0356,
+  "del": 0.0244,
+  "ins": 0.0772,
+  "len_ratio": 1.053,
+  "latin_share": 0.456
+ }
+}

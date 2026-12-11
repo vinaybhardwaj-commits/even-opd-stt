@@ -1,0 +1,50 @@
+{
+ "note": "A10G, CTranslate2 float16, batch 48, greedy + CR retry; same 984 items (60 held-out clips 10,800 s + 924 torture items 17,863 s = 28,663 s audio), w15 = 2,700 chunks. decode wall-clock s from one run each (noisy +-10%); 'auto' runs include a language-detect pass, v0.6 'none' does not.",
+ "runs": {
+  "v06C1_none_w15_rp115": {
+   "chunks": 2700,
+   "decode_s": 693,
+   "rtf": 0.0242
+  },
+  "D-b_auto_w15_rp115": {
+   "chunks": 2700,
+   "decode_s": 1163,
+   "rtf": 0.0406
+  },
+  "D-c_auto_w15_rp115": {
+   "chunks": 2700,
+   "decode_s": 740,
+   "rtf": 0.0258
+  },
+  "v06C1_none_w15_rp11": {
+   "chunks": 2700,
+   "decode_s": 765,
+   "rtf": 0.0267
+  },
+  "D-a_auto_w15_rp11": {
+   "chunks": 2700,
+   "decode_s": 1070,
+   "rtf": 0.0373
+  },
+  "D-b_auto_w15_rp11": {
+   "chunks": 2700,
+   "decode_s": 1054,
+   "rtf": 0.0368
+  },
+  "D-b_oracle_w15_rp11": {
+   "chunks": 2700,
+   "decode_s": 1157,
+   "rtf": 0.0404
+  },
+  "v06C1_none_w30": {
+   "chunks": 1731,
+   "decode_s": 602,
+   "rtf": 0.021
+  },
+  "D-b_auto_w30": {
+   "chunks": 1731,
+   "decode_s": 843,
+   "rtf": 0.0294
+  }
+ }
+}
