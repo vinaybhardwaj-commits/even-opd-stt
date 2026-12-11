@@ -1,0 +1,65 @@
+{
+ "stats": {
+  "keep_short": 65872,
+  "recut_segments": 53065,
+  "recut_rows": 26910,
+  "drop_low_score": 299,
+  "drop_te_kannada_script": 5,
+  "drop_no_align": 1,
+  "main_filler_rows": 127,
+  "main_empty_rows": 7185,
+  "main_empty_cands": 13479,
+  "upweight_dup_rows": 12894,
+  "dev_filler_rows": 1,
+  "dev_empty_rows": 278,
+  "dev_empty_cands": 343
+ },
+ "hours": {
+  "main": {
+   "dropped_h": 2.05,
+   "en": 193.96,
+   "rows_en": 65779,
+   "te": 16.39,
+   "rows_te": 5925,
+   "kn": 94.01,
+   "rows_kn": 32613,
+   "hi": 64.66,
+   "rows_hi": 23137,
+   "empty": 3.11,
+   "rows_empty": 7185
+  },
+  "dev": {
+   "dropped_h": 0.07,
+   "kn": 5.05,
+   "rows_kn": 1841,
+   "te": 0.85,
+   "rows_te": 302,
+   "empty": 0.12,
+   "rows_empty": 278,
+   "hi": 3.48,
+   "rows_hi": 1112,
+   "en": 3.31,
+   "rows_en": 1122
+  },
+  "ext": {
+   "kn": 93.92,
+   "rows": 61135
+  },
+  "synth": {
+   "te": 26.5,
+   "rows": 63332,
+   "hi": 25.57,
+   "kn": 27.55,
+   "en": 24.86
+  }
+ },
+ "params": {
+  "MAXSEG": 20.0,
+  "MIN_SCORE": 0.05,
+  "EMPTY_FRAC": 0.06,
+  "upweight": {
+   "te": 1.5,
+   "kn": 1.5
+  }
+ }
+}

@@ -1,0 +1,35 @@
+# Round D training configs (phase 1 output; training NOT started).
+# Paths are on the private Modal volume grokbot-round-d (Ale's workspace). No audio or text in git.
+init: eta-stt-data:/home/oc/fable/v05-20261206/recipe/work/v06C1prod/best   # v0.6 C1
+common:
+  trainer: v06-roundC/train_v06.py           # + the two Round D patches listed under trainer_patches
+  dev: /rd/manifests/round-d/D-a/dev.jsonl
+  ext: /rd/manifests/round-d/D-a/ext.jsonl   # external Kannada (93.9 h)
+  ext_frac: 0.12                             # trainer hard cap 0.15
+  synth: /rd/manifests/round-d/D-a/synth.jsonl
+  synth_frac: 0.05
+  hints: null                                # doctor-hint prompts dropped in Round D (prompt_frac 0)
+  prompt_frac: 0.0
+  max_seg_s: 20
+  upweight: {te: 1.5, kn: 1.5}               # realised in the manifest by '#w2' duplicate rows
+  empty_frac: 0.06                           # empty + filler rows, 5-8% band
+  target_norm: round-d/serve/numfmt.py       # applied to targets at build time
+  lr: 1.0e-5
+  bs: 4
+  accum: 8
+  steps: 6000
+  eval_every: 300
+  seed: 7
+trainer_patches:
+  language_token: true     # set_prefix_tokens(language=<row lang>) for en/hi/kn/te; fixes Telugu-in-Kannada-script output (v0.6 trained with no language token)
+  empty_targets: true      # allow text "" rows (labels = <|startoftranscript|>..<|endoftext|> only)
+  augmentation: configs/augment.yaml
+runs:
+  D-a:
+    main: /rd/manifests/round-d/D-a/main.jsonl     # re-cut segments, original Saaras v4 labels (numfmt-normalised)
+  D-b:
+    main: /rd/manifests/round-d/D-b/main.jsonl     # same segments, fused labels (v4/v3/v0.6 agreement + Opus fusion)
+eval:
+  frozen_heldout: ~/dev/round-d/heldout/heldout_v1.jsonl (Mini, private)   # 60 x 180 s, Dec 3-10 consults, never trained on
+  reference: AI panel adjudicated output (panel/panel.py); no human transcription anywhere
+  torture: stt-torture score.py logic (silence <=10% non-empty, 0 decimals lost, loop/cap rate)

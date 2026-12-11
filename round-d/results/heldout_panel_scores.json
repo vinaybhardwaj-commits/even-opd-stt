@@ -1,0 +1,142 @@
+{
+ "ref": "panel",
+ "n_items": 60,
+ "members": {
+  "gemini": {
+   "en": {
+    "n": 20,
+    "cer_rom": 0.1575,
+    "wer_rom": 0.1996,
+    "rx_drug_recall": 1.0,
+    "rx_drug_n": 15,
+    "script_ok": null
+   },
+   "hi": {
+    "n": 14,
+    "cer_rom": 0.1953,
+    "wer_rom": 0.2835,
+    "rx_drug_recall": 0.5,
+    "rx_drug_n": 2,
+    "script_ok": 1.0
+   },
+   "kn": {
+    "n": 16,
+    "cer_rom": 0.2224,
+    "wer_rom": 0.395,
+    "rx_drug_recall": 0.2857,
+    "rx_drug_n": 7,
+    "script_ok": 1.0
+   },
+   "te": {
+    "n": 10,
+    "cer_rom": 0.1964,
+    "wer_rom": 0.3629,
+    "rx_drug_recall": 0.25,
+    "rx_drug_n": 4,
+    "script_ok": 1.0
+   },
+   "all": {
+    "n": 60,
+    "cer_rom": 0.1902,
+    "wer_rom": 0.2882,
+    "rx_drug_recall": 0.6786,
+    "rx_drug_n": 28,
+    "script_ok": 1.0
+   }
+  },
+  "saaras": {
+   "en": {
+    "n": 20,
+    "cer_rom": 0.1205,
+    "wer_rom": 0.1615,
+    "rx_drug_recall": 1.0,
+    "rx_drug_n": 15,
+    "script_ok": null
+   },
+   "hi": {
+    "n": 14,
+    "cer_rom": 0.098,
+    "wer_rom": 0.144,
+    "rx_drug_recall": 1.0,
+    "rx_drug_n": 2,
+    "script_ok": 1.0
+   },
+   "kn": {
+    "n": 16,
+    "cer_rom": 0.1372,
+    "wer_rom": 0.2136,
+    "rx_drug_recall": 1.0,
+    "rx_drug_n": 7,
+    "script_ok": 0.9924
+   },
+   "te": {
+    "n": 10,
+    "cer_rom": 0.157,
+    "wer_rom": 0.2471,
+    "rx_drug_recall": 0.5,
+    "rx_drug_n": 4,
+    "script_ok": 0.8914
+   },
+   "all": {
+    "n": 60,
+    "cer_rom": 0.1254,
+    "wer_rom": 0.1799,
+    "rx_drug_recall": 0.9286,
+    "rx_drug_n": 28,
+    "script_ok": 0.9698
+   }
+  },
+  "indic": {
+   "hi": {
+    "n": 14,
+    "cer_rom": 0.3849,
+    "wer_rom": 0.5038,
+    "rx_drug_recall": 0.5,
+    "rx_drug_n": 2,
+    "script_ok": 1.0
+   },
+   "kn": {
+    "n": 16,
+    "cer_rom": 0.4162,
+    "wer_rom": 0.6862,
+    "rx_drug_recall": 0.1429,
+    "rx_drug_n": 7,
+    "script_ok": 1.0
+   },
+   "te": {
+    "n": 10,
+    "cer_rom": 0.4507,
+    "wer_rom": 0.667,
+    "rx_drug_recall": 0.25,
+    "rx_drug_n": 4,
+    "script_ok": 1.0
+   },
+   "all": {
+    "n": 40,
+    "cer_rom": 0.4131,
+    "wer_rom": 0.6042,
+    "rx_drug_recall": 0.2308,
+    "rx_drug_n": 13,
+    "script_ok": 1.0
+   }
+  },
+  "panel": {}
+ },
+ "agreement": {
+  "gemini~saaras": {
+   "n": 60,
+   "cer_rom": 0.3377,
+   "items_cer_le_0.15": 0.1333
+  },
+  "gemini~indic": {
+   "n": 40,
+   "cer_rom": 0.3583,
+   "items_cer_le_0.15": 0.025
+  },
+  "saaras~indic": {
+   "n": 40,
+   "cer_rom": 0.4397,
+   "items_cer_le_0.15": 0.0
+  }
+ }
+}
