@@ -1,0 +1,64 @@
+{
+ "lang": "kn",
+ "n_clips": 16,
+ "ref": {
+  "latin_share": 0.422
+ },
+ "runs": {
+  "v06C1_none_w30": {
+   "cer": 0.5305,
+   "sub": 0.085,
+   "del": 0.4142,
+   "ins": 0.0312,
+   "len_ratio": 0.617,
+   "latin_share": 0.422,
+   "dist_to_saaras": 0.5294
+  },
+  "D-a_auto_w30": {
+   "cer": 0.5779,
+   "sub": 0.0837,
+   "del": 0.4721,
+   "ins": 0.0221,
+   "len_ratio": 0.55,
+   "latin_share": 0.274,
+   "dist_to_saaras": 0.579
+  }
+ },
+ "saaras_v4_vs_ref": {
+  "cer": 0.1372,
+  "sub": 0.0356,
+  "del": 0.0244,
+  "ins": 0.0772,
+  "len_ratio": 1.053,
+  "latin_share": 0.456
+ },
+ "train": {
+  "main_hours": {
+   "en": 196.3,
+   "te": 16.4,
+   "kn": 94.3,
+   "hi": 65.0
+  },
+  "ext_hours": {
+   "kn": 93.9
+  },
+  "label_latin_share": {
+   "en": 0.989,
+   "te": 0.218,
+   "kn": 0.275,
+   "hi": 0.312
+  },
+  "v4_label_vs_v06_cer_sample": {
+   "en": 0.1345,
+   "te": 0.4617,
+   "kn": 0.3627,
+   "hi": 0.1731
+  },
+  "v06_relabel_latin_share": {
+   "en": 0.96,
+   "te": 0.144,
+   "kn": 0.237,
+   "hi": 0.309
+  }
+ }
+}

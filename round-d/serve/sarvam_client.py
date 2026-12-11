@@ -34,14 +34,21 @@ def _sts():
         _creds = Credentials(cr["AccessKeyId"], cr["SecretAccessKey"], cr["SessionToken"]); _exp = cr["Expiration"].timestamp()
         return _creds
 
+_SP = {"t": None, "off": 0}
 def spent():
+    """INR spent so far (status ok). Incremental: only ledger lines appended since the last call are parsed (the full re-read per
+    call made a 24-thread relabel CPU-bound once the ledger passed ~30k lines). Still counts other processes' appends."""
     if not os.path.exists(LEDGER): return Decimal("0")
-    t = Decimal("0")
-    for l in open(LEDGER):
-        try: r = json.loads(l)
-        except Exception: continue
-        if r.get("status") == "ok": t += Decimal(str(r.get("inr", 0)))
-    return t
+    with _lk:
+        if _SP["t"] is None: _SP["t"] = Decimal("0")
+        with open(LEDGER, "rb") as f:
+            f.seek(_SP["off"]); chunk = f.read()
+        end = chunk.rfind(b"\n") + 1; _SP["off"] += end
+        for l in chunk[:end].splitlines():
+            try: r = json.loads(l)
+            except Exception: continue
+            if r.get("status") == "ok": _SP["t"] += Decimal(str(r.get("inr", 0)))
+        return _SP["t"]
 
 def inr(sec): return (Decimal(str(round(sec, 3))) * RATE_INR_PER_HOUR / Decimal(3600)).quantize(Decimal("0.0001"))
 

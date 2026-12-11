@@ -1,0 +1,207 @@
+{
+ "rd-mini-legacy": {
+  "halluc": {
+   "loop": {
+    "rate": 0.0,
+    "n": 53,
+    "k": 0
+   },
+   "cap": {
+    "rate": 0.2642,
+    "n": 53,
+    "k": 14
+   },
+   "nonempty": {
+    "rate": 0.5283,
+    "n": 53,
+    "k": 28
+   }
+  },
+  "tts": {
+   "loop": {
+    "rate": 0.0,
+    "n": 160,
+    "k": 0
+   },
+   "cap": {
+    "rate": 0.0187,
+    "n": 160,
+    "k": 3
+   },
+   "dose_digit": {
+    "rate": 0.7448,
+    "n": 192,
+    "k": 143
+   },
+   "decimal_lost": {
+    "rate": 0.5,
+    "n": 16,
+    "k": 8
+   },
+   "decimal_kept": {
+    "rate": 0.0,
+    "n": 16,
+    "k": 0
+   }
+  },
+  "dec": {
+   "loop": {
+    "rate": 0.1215,
+    "n": 214,
+    "k": 26
+   },
+   "cap": {
+    "rate": 0.271,
+    "n": 214,
+    "k": 58
+   },
+   "empty": {
+    "rate": 0.0,
+    "n": 214,
+    "k": 0
+   },
+   "windows_by_engine": {
+    "v0.6": 350
+   }
+  }
+ },
+ "rd-w1": {
+  "halluc": {
+   "loop": {
+    "rate": 0.0,
+    "n": 53,
+    "k": 0
+   },
+   "cap": {
+    "rate": 0.0,
+    "n": 53,
+    "k": 0
+   },
+   "nonempty": {
+    "rate": 0.0566,
+    "n": 53,
+    "k": 3
+   }
+  },
+  "tts": {
+   "loop": {
+    "rate": 0.0,
+    "n": 160,
+    "k": 0
+   },
+   "cap": {
+    "rate": 0.0,
+    "n": 160,
+    "k": 0
+   },
+   "dose_digit": {
+    "rate": 0.9948,
+    "n": 192,
+    "k": 191
+   },
+   "decimal_lost": {
+    "rate": 0.0,
+    "n": 16,
+    "k": 0
+   },
+   "decimal_kept": {
+    "rate": 1.0,
+    "n": 16,
+    "k": 16
+   }
+  },
+  "dec": {
+   "loop": {
+    "rate": 0.0561,
+    "n": 214,
+    "k": 12
+   },
+   "cap": {
+    "rate": 0.0935,
+    "n": 214,
+    "k": 20
+   },
+   "empty": {
+    "rate": 0.0421,
+    "n": 214,
+    "k": 9
+   },
+   "windows_by_engine": {
+    "v0.6": 193,
+    "saaras:v4": 105,
+    "vad_skip": 6
+   }
+  }
+ },
+ "rd-w1-v06only": {
+  "halluc": {
+   "loop": {
+    "rate": 0.3019,
+    "n": 53,
+    "k": 16
+   },
+   "cap": {
+    "rate": 0.2075,
+    "n": 53,
+    "k": 11
+   },
+   "nonempty": {
+    "rate": 0.4717,
+    "n": 53,
+    "k": 25
+   }
+  },
+  "tts": {
+   "loop": {
+    "rate": 0.0,
+    "n": 160,
+    "k": 0
+   },
+   "cap": {
+    "rate": 0.0,
+    "n": 160,
+    "k": 0
+   },
+   "dose_digit": {
+    "rate": 0.875,
+    "n": 192,
+    "k": 168
+   },
+   "decimal_lost": {
+    "rate": 0.0,
+    "n": 16,
+    "k": 0
+   },
+   "decimal_kept": {
+    "rate": 0.5,
+    "n": 16,
+    "k": 8
+   }
+  },
+  "dec": {
+   "loop": {
+    "rate": 0.1636,
+    "n": 214,
+    "k": 35
+   },
+   "cap": {
+    "rate": 0.0935,
+    "n": 214,
+    "k": 20
+   },
+   "empty": {
+    "rate": 0.0,
+    "n": 214,
+    "k": 0
+   },
+   "windows_by_engine": {
+    "v0.6": 304
+   }
+  }
+ },
+ "_common_n": {
+  "halluc": 53,
+  "tts": 160,
+  "dec": 214
+ }
+}

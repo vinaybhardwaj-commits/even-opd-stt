@@ -14,10 +14,10 @@ common:
   upweight: {te: 1.5, kn: 1.5}               # realised in the manifest by '#w2' duplicate rows
   empty_frac: 0.06                           # empty + filler rows, 5-8% band
   target_norm: round-d/serve/numfmt.py       # applied to targets at build time
-  lr: 1.0e-5
+  lr: 5.0e-6   # continuing from C1 (v0.6 itself used 1e-5)
   bs: 4
   accum: 8
-  steps: 6000
+  steps: 4000   # as v0.6; 6000 would cost ~$33 per run
   eval_every: 300
   seed: 7
 trainer_patches:
