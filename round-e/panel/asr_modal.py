@@ -9,7 +9,8 @@ import modal, os, json
 app = modal.App("grokbot-round-e-asr")
 vol = modal.Volume.from_name("grokbot-round-e", create_if_missing=True)
 rdv = modal.Volume.from_name("grokbot-round-d").read_only()
-V = {"/re": vol, "/rd": rdv}
+dvol = modal.Volume.from_name("grokbot-round-e-data", create_if_missing=True)
+V = {"/re": vol, "/rd": rdv, "/data": dvol}
 base = modal.Image.debian_slim(python_version="3.11").apt_install("ffmpeg", "libsndfile1", "git")
 img_ct2 = base.pip_install("faster-whisper==1.1.1", "ctranslate2==4.5.0", "soundfile", "numpy<2", "huggingface_hub", "requests").env({"LD_LIBRARY_PATH": "/usr/local/lib/python3.11/site-packages/nvidia/cublas/lib:/usr/local/lib/python3.11/site-packages/nvidia/cudnn/lib"}).pip_install("nvidia-cublas-cu12", "nvidia-cudnn-cu12==9.*")
 img_indic = (base.pip_install("torch==2.6.0", "torchaudio==2.6.0", index_url="https://download.pytorch.org/whl/cpu")
@@ -18,6 +19,8 @@ img_qwen = base.pip_install("qwen-asr", "soundfile", "numpy<2")
 img_omni = (base.pip_install("torch==2.8.0", "torchaudio==2.8.0", index_url="https://download.pytorch.org/whl/cu128")
             .pip_install("fairseq2n", extra_index_url="https://fair.pkg.atmeta.com/fairseq2/whl/pt2.8.0/cu128")
             .pip_install("omnilingual-asr", "soundfile", extra_index_url="https://fair.pkg.atmeta.com/fairseq2/whl/pt2.8.0/cu128").pip_install("numpy>=2"))
+img_parrot = (base.pip_install("torch==2.6.0", "torchaudio==2.6.0", index_url="https://download.pytorch.org/whl/cu124")
+              .pip_install("transformers==4.53.1", "accelerate", "safetensors", "huggingface_hub", "librosa", "soundfile", "numpy<2", "sentencepiece"))
 SR = 16000
 
 def cuts(x, lo_s=9.0, hi_s=15.0, whole_s=30.0):
@@ -106,7 +109,20 @@ def omni(items, setname, member="omni"):
             sf.write(t.name, x, SR); return p.transcribe([t.name], lang=[LC[lang]], batch_size=1)[0]
     return runloop(items, setname, member, fn)
 
-FN = {"wl3": ct2, "db": ct2, "v06": ct2, "indic": indic, "qwen": qwen, "omni": omni}
+@app.function(image=img_parrot, volumes=V, gpu="L40S", timeout=3 * 3600, scaledown_window=60)
+def parrot(items, setname, member="parrot"):
+    import torch
+    os.environ["HF_HOME"] = "/re/hf"
+    from transformers import AutoModel
+    m = AutoModel.from_pretrained("ekacare/parrotlet-a-2.5-pro", trust_remote_code=True)
+    def fn(x, lang):
+        out = []
+        for a, b in cuts(x, 18.0, 28.0, 29.5):   # model truncates >30 s silently
+            out.append(m.transcribe(x[a:b], SR, max_new_tokens=448, repetition_penalty=1.15))
+        return " ".join(out)
+    return runloop(items, setname, member, fn)
+
+FN = {"parrot": parrot, "wl3": ct2, "db": ct2, "v06": ct2, "indic": indic, "qwen": qwen, "omni": omni}
 
 @app.local_entrypoint()
 def main(items: str, set: str, members: str = "wl3,db,indic,qwen,omni"):

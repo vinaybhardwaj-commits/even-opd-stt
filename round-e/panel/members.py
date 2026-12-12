@@ -28,7 +28,7 @@ def gemini(member, items, out, cap):
     cl = genai.Client(enterprise=True, project=json.load(open(key))["project_id"], location=loc, credentials=cr)
     def one(it):
         if spent(member) > cap: print(member, "cap reached", flush=True); return None
-        dur = sf.info(it["wav"]).duration; part = types.Part.from_bytes(data=open(it["wav"], "rb").read(), mime_type="audio/wav"); err = ""
+        dur = sf.info(it["wav"]).duration; part = types.Part.from_bytes(data=open(it["wav"], "rb").read(), mime_type="audio/flac" if it["wav"].endswith(".flac") else "audio/wav"); err = ""
         for k in range(4):
             try:
                 if kind == "transcribe":
