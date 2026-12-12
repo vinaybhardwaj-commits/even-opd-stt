@@ -103,11 +103,13 @@ def bedrock_client():
     return boto3.client("bedrock-runtime", region_name="ap-south-1", aws_access_key_id=c.access_key,
                         aws_secret_access_key=c.secret_key, aws_session_token=c.token)
 
-def adjudicate(items, members, out, use_rx, cap_usd):
+SONNET = "global.anthropic.claude-sonnet-4-6"; SONNET_IN, SONNET_OUT = 3e-6, 15e-6
+def adjudicate(items, members, out, use_rx, cap_usd, model=None):
+    MID = model or OPUS; LED = "sonnet" if MID == SONNET else "opus"; PIN, POUT = (SONNET_IN, SONNET_OUT) if MID == SONNET else (OPUS_IN, OPUS_OUT)
     M = {k: {r["id"]: r for r in rows(v)} for k, v in members.items()}
     st = {"c": bedrock_client(), "t": time.time()}
     def one(it):
-        if spent("opus") > cap_usd: print("opus cap reached", flush=True); return None
+        if spent(LED) > cap_usd: print(LED, "cap reached", flush=True); return None
         hyps = {k: (M[k].get(it["id"]) or {}).get("text") for k in M}
         hyps = {k: v for k, v in hyps.items() if v is not None}
         if not hyps: return None
@@ -119,10 +121,10 @@ def adjudicate(items, members, out, use_rx, cap_usd):
         for k in range(4):
             try:
                 if time.time() - st["t"] > 2400: st["c"] = bedrock_client(); st["t"] = time.time()
-                r = st["c"].converse(modelId=OPUS, system=[{"text": SYS}], messages=[{"role": "user", "content": [{"text": msg}]}],
+                r = st["c"].converse(modelId=MID, system=[{"text": SYS}], messages=[{"role": "user", "content": [{"text": msg}]}],
                                      inferenceConfig={"maxTokens": 12000, "temperature": 0})
-                u = r["usage"]; usd = u["inputTokens"] * OPUS_IN + u["outputTokens"] * OPUS_OUT
-                ledger(member="opus", id=it["id"], usd=round(usd, 5), tin=u["inputTokens"], tout=u["outputTokens"], status="ok")
+                u = r["usage"]; usd = u["inputTokens"] * PIN + u["outputTokens"] * POUT
+                ledger(member=LED, id=it["id"], usd=round(usd, 5), tin=u["inputTokens"], tout=u["outputTokens"], status="ok")
                 t = r["output"]["message"]["content"][0]["text"]; j = json.loads(t[t.index("{"): t.rindex("}") + 1])
                 return {"id": it["id"], "text": j.get("transcript", ""), "rx_heard": j.get("rx_heard", []), "confidence": j.get("confidence"),
                         "members": sorted(hyps), "rx_used": bool(rx_txt)}

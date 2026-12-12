@@ -31,6 +31,7 @@ PY
 )
   if [ -z "$B" ]; then sleep 120; continue; fi
   modal volume put --force grokbot-round-e tc/gpu/items_$B.jsonl /items/tc_$B.jsonl >/dev/null 2>&1
-  (cd repo/round-e && modal run panel/asr_modal.py --items items/tc_$B.jsonl --set tc_$B --members parrot,indic) > logs/gpu_tc_$B.log 2>&1
-  echo "$(date +%H:%M) gpu batch $B: $(wc -l < tc/gpu/items_$B.jsonl) chunks; $(grep -c RESULT logs/gpu_tc_$B.log) results"
+  while [ $(pgrep -fc "asr_modal.py --items items/tc_") -ge 3 ]; do sleep 30; done
+  (cd repo/round-e && setsid nohup modal run panel/asr_modal.py --items items/tc_$B.jsonl --set tc_$B --members parrotb,indic --shards parrotb=2,indic=6 > /workspace/round-e/logs/gpu_tc_$B.log 2>&1 &)
+  echo "$(date +%H:%M) gpu batch $B launched: $(wc -l < tc/gpu/items_$B.jsonl) chunks"; sleep 60
 done

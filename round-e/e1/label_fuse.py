@@ -28,7 +28,7 @@ def pull():
     subprocess.run("source /workspace/round-e/env.sh >/dev/null; modal volume get --force grokbot-round-e /out " + B + "/gpu/ >/dev/null 2>&1", shell=True, executable="/bin/bash")
 def gpu_texts(member):
     d = {}
-    for f in glob.glob(f"{B}/gpu/out/tc_*_{member}.jsonl"):
+    for f in glob.glob(f"{B}/gpu/out/tc_*_{member}*.jsonl"):
         for r in rows(f): d[r["id"]] = r.get("text")
     return d
 while True:
@@ -68,18 +68,36 @@ while True:
         mem = {k: v for k, v in mem.items() if os.path.getsize(v) > 0}
         tmpo = L + "/tmp_opus.jsonl"
         if os.path.exists(tmpo): os.remove(tmpo)
-        P.adjudicate(its, mem, tmpo, True, 6000)
-        for r in rows(tmpo):
+        # clinical chunks (digits or an Rx drug/test heard by any member) -> Opus directly (Sonnet lost drug recall on the known-text check:
+        # tts_gemini drug .953 vs Opus .990); the rest -> Sonnet, with Opus for low-confidence or failed Sonnet calls.
+        def clinical(it):
+            hy = [G[m].get(it["id"]) or "" for m in ("g38f", "gt1", "parrot", "indic")]
+            if any(re.search(r"\d", h) for h in hy): return True
+            terms = it["rx"].get("drugs", []) + it["rx"].get("tests", [])
+            return any(len(t) >= 4 and P.term_hit(t, h) for t in terms for h in hy if h)
+        clin = [it for it in its if clinical(it)]; rest = [it for it in its if not clinical(it)]
+        R = {}
+        if rest:
+            P.adjudicate(rest, mem, tmpo, True, 4000, model=P.SONNET)
+            R = {r["id"]: dict(r, how="sonnet") for r in rows(tmpo)}
+        low = clin + [it for it in rest if (R.get(it["id"]) or {}).get("text") is None or (R.get(it["id"]) or {}).get("confidence") == "low"]
+        if low:
+            tmpo2 = L + "/tmp_opus2.jsonl"
+            if os.path.exists(tmpo2): os.remove(tmpo2)
+            P.adjudicate(low, mem, tmpo2, True, 4000)
+            for r in rows(tmpo2):
+                if r.get("text") is not None: R[r["id"]] = dict(r, how="opus")
+        for r in R.values():
             if r.get("text") is None: continue
             hyps = [G[m].get(r["id"]) or "" for m in ("g38f", "gt1", "omni", "indic", "parrot")]
             meet = ch.get(r["id"], {}).get("meet", ""); txt = r["text"]; dropped = []
             for d in RX.get(meet, {}).get("drugs", []):
                 if len(d) >= 4 and P.term_hit(d, txt) and not any(P.term_hit(d, h) for h in hyps): dropped.append(d)
-            out.append({"id": r["id"], "text": txt, "how": "opus", "rx_heard": r.get("rx_heard", []), "rx_inserted_flag": dropped})
+            out.append({"id": r["id"], "text": txt, "how": r["how"], "conf": r.get("confidence"), "rx_heard": r.get("rx_heard", []), "rx_inserted_flag": dropped})
     with open(L + "/labels.jsonl", "a") as fo:
         for r in out:
             c = ch.get(r["id"], {}); r.update({"cid": c.get("cid"), "lang": items[r["id"]]["lang"], "dur": c.get("dur"), "date": c.get("date"), "meet": c.get("meet")})
             r["text_rom"] = P.roman(r["text"] or "") if r["lang"] in ("hi", "kn", "te") else r["text"]
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
-    if out: print(time.strftime("%H:%M"), "labelled", len(out), "easy", len(easy), "opus", len(hard), flush=True)
+    if out: print(time.strftime("%H:%M"), "labelled", len(out), "easy", len(easy), "hard", len(hard), "opus", sum(1 for r in out if r["how"] == "opus"), flush=True)
     time.sleep(300 if not out else 30)

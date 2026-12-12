@@ -22,6 +22,7 @@ img_omni = (base.pip_install("torch==2.8.0", "torchaudio==2.8.0", index_url="htt
 img_parrot = (base.pip_install("torch==2.6.0", "torchaudio==2.6.0", index_url="https://download.pytorch.org/whl/cu124")
               .pip_install("transformers==4.53.1", "accelerate", "safetensors", "huggingface_hub", "librosa", "soundfile", "numpy<2", "sentencepiece"))
 SR = 16000
+SH = {}
 
 def cuts(x, lo_s=9.0, hi_s=15.0, whole_s=30.0):
     import numpy as np
@@ -40,8 +41,8 @@ def load(p):
     if x.ndim > 1: x = x.mean(1)
     assert sr == SR, (p, sr); return x
 
-def todo(items, out):
-    rows = [json.loads(l) for l in open("/re/" + items)]
+def todo(items, out, shard=0, nsh=1):
+    rows = [json.loads(l) for i, l in enumerate(open("/re/" + items)) if i % nsh == shard]
     done = set()
     if os.path.exists(out):
         for l in open(out):
@@ -51,9 +52,10 @@ def todo(items, out):
 
 def runloop(items, setname, member, fn, langs=None):
     import time
-    os.makedirs("/re/out", exist_ok=True); out = f"/re/out/{setname}_{member}.jsonl"; n = 0; t0 = time.time(); aud = 0.0
+    shard, nsh = SH.get("k", 0), SH.get("n", 1)
+    os.makedirs("/re/out", exist_ok=True); out = f"/re/out/{setname}_{member}.jsonl" if nsh == 1 else f"/re/out/{setname}_{member}_s{shard}.jsonl"; n = 0; t0 = time.time(); aud = 0.0
     with open(out, "a") as fo:
-        for r in todo(items, out):
+        for r in todo(items, out, shard, nsh):
             if langs and r["lang"] not in langs: continue
             x = load(r["wav"]); aud += len(x) / SR
             parts = [fn(x[a:b], r["lang"]) for a, b in cuts(x) if b - a >= int(0.3 * SR)]
@@ -72,7 +74,8 @@ def ct2(items, setname, member):
     return runloop(items, setname, member, fn)
 
 @app.function(image=img_indic, volumes=V, cpu=16, memory=16384, timeout=3 * 3600, scaledown_window=60)
-def indic(items, setname, member="indic"):
+def indic(items, setname, member="indic", shard=0, nsh=1):
+    SH.update(k=shard, n=nsh)
     import sys, torch
     os.environ["HF_HUB_OFFLINE"] = "1"; M = "/rd/models/indic-conformer-600m"; sys.path.insert(0, M)
     import model_onnx
@@ -122,11 +125,53 @@ def parrot(items, setname, member="parrot"):
         return " ".join(out)
     return runloop(items, setname, member, fn)
 
-FN = {"parrot": parrot, "wl3": ct2, "db": ct2, "v06": ct2, "indic": indic, "qwen": qwen, "omni": omni}
+@app.function(image=img_parrot, volumes=V, gpu="L40S", timeout=4 * 3600, scaledown_window=60)
+def parrotb(items, setname, member="parrot", shard=0, nsh=1, bs=24):
+    """Batched Parrotlet: every 30 s Whisper feature window has the same length, so segments batch with no padding."""
+    import torch, time
+    os.environ["HF_HOME"] = "/re/hf"
+    from transformers import AutoModel
+    m = AutoModel.from_pretrained("ekacare/parrotlet-a-2.5-pro", trust_remote_code=True)
+    ids = torch.tensor(m.tokenizer(m.get_prompt(), add_special_tokens=False)["input_ids"])
+    pos = ids.tolist().index(m.tokenizer.convert_tokens_to_ids(m.audio_token)); ie = m.decoder.get_input_embeddings()(ids.unsqueeze(0).to("cuda"))
+    def bt(xs):
+        f = m.processor.feature_extractor([m.preprocess_audio(x, SR) for x in xs], sampling_rate=m.sampling_rate, return_tensors="pt").input_features.to("cuda")
+        with torch.no_grad():
+            pa = m.projector(m.encoder(f).last_hidden_state).to(ie.dtype)
+            n = len(xs); comb = torch.cat([ie[:, :pos].expand(n, -1, -1), pa, ie[:, pos + 1:].expand(n, -1, -1)], 1)
+            o = m.decoder.generate(inputs_embeds=comb, attention_mask=torch.ones(comb.shape[:2], dtype=torch.long, device="cuda"), max_new_tokens=448,
+                                   do_sample=False, repetition_penalty=1.15, pad_token_id=m.tokenizer.pad_token_id, eos_token_id=m.tokenizer.eos_token_id)
+        return [m.tokenizer.decode(z, skip_special_tokens=True).strip() for z in o]
+    os.makedirs("/re/out", exist_ok=True); out = f"/re/out/{setname}_{member}.jsonl" if nsh == 1 else f"/re/out/{setname}_{member}_s{shard}.jsonl"; t0 = time.time(); aud = 0.0; n = 0
+    todo_rows = todo(items, out, shard, nsh)
+    with open(out, "a") as fo:
+        for g in range(0, len(todo_rows), 12):
+            grp = todo_rows[g:g + 12]; segs = []
+            for r in grp:
+                try: x = load(r["wav"])
+                except Exception: continue
+                aud += len(x) / SR
+                for a, b in cuts(x, 18.0, 28.0, 29.5):
+                    if b - a >= int(0.3 * SR): segs.append((r["id"], x[a:b]))
+            txt = []
+            for k in range(0, len(segs), bs): txt += bt([z for _, z in segs[k:k + bs]])
+            res = {}
+            for (i, _), t in zip(segs, txt): res.setdefault(i, []).append(t)
+            for r in grp:
+                fo.write(json.dumps({"id": r["id"], "text": " ".join(t for t in res.get(r["id"], []) if t)}, ensure_ascii=False) + "\n"); n += 1
+            fo.flush(); vol.commit()
+    vol.commit(); return {"member": member, "n": n, "audio_s": round(aud), "wall_s": round(time.time() - t0)}
+
+FN = {"parrot": parrot, "parrotb": parrotb, "wl3": ct2, "db": ct2, "v06": ct2, "indic": indic, "qwen": qwen, "omni": omni}
 
 @app.local_entrypoint()
-def main(items: str, set: str, members: str = "wl3,db,indic,qwen,omni"):
-    calls = [(m, FN[m].spawn(items, set, m)) for m in members.split(",")]
+def main(items: str, set: str, members: str = "wl3,db,indic,qwen,omni", shards: str = ""):
+    NS = dict(kv.split("=") for kv in shards.split(",") if kv)
+    calls = []
+    for m in members.split(","):
+        n = int(NS.get(m, 1))
+        if n == 1: calls.append((m, FN[m].spawn(items, set, "parrot" if m == "parrotb" else m)))
+        else: calls += [(f"{m}/{k}", FN[m].spawn(items, set, "parrot" if m == "parrotb" else m, k, n)) for k in range(n)]
     for m, c in calls:
         try: print("RESULT", json.dumps(c.get()), flush=True)
         except Exception as e: print("FAIL", m, type(e).__name__, str(e)[:300], flush=True)
