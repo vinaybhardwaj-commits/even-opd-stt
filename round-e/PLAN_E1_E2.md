@@ -88,8 +88,8 @@ Speed: turbo distillation with the encoder UNFROZEN (D-c failed frozen), ~USD 60
 | Number recall | Saaras .914, D-b .861 | E1 |
 | Hallucination on silence/noise | Saaras .075, D-b .151, v0.6 .604 | E1 (empty-target rows + VAD gate) |
 | Loops | Saaras .091, D-b .082 (tie) | E1 |
-| English CER (leave-out ref) | Saaras .196, D-b .160 (lower, CI tie) | E1 |
-| Hindi / Kannada / Telugu CER (leave-out ref) | Saaras .134/.164/.182 vs D-b .194/.274/.410 | hi E1; kn E1-E2; te E2 (romanised arm is the main lever) |
+| English CER (leave-out ref) | Saaras .196, D-b .154 (w15 rp1.15; lower) | E1 |
+| Hindi / Kannada / Telugu CER (leave-out ref) | Saaras .134/.164/.182 vs D-b .167/.269/.325 (w15 rp1.15) | hi E1; kn E1-E2; te E2 (romanised arm is the main lever) |
 | Speed | D-b RTF ~0.04 (A10G) | acceptable; turbo in E2 |
 
 ## Affect track
