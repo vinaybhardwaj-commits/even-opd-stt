@@ -1,0 +1,17 @@
+env.sh
+*.env
+.env*
+*secret*
+*token*
+*sa-key*
+*.json.key
+hf_token*
+private/
+pilot/
+logs/
+*.jsonl
+*.wav
+*.flac
+*.ogg
+__pycache__/
+.pytest_cache/
